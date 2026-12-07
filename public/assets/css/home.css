@@ -1,7 +1,7 @@
 .storefront-home {
     --home-gutter: clamp(1rem, 4vw, 6rem);
-    --home-rail: 108rem;
-    --home-section-space: clamp(3.25rem, 7vw, 6.5rem);
+    --home-rail: 96rem;
+    --home-section-space: clamp(3rem, 6vw, 5.5rem);
     overflow-x: clip;
 }
 
@@ -35,10 +35,10 @@
 .home-hero-inner {
     display: grid;
     align-items: center;
-    min-height: max(25rem, 47vw);
+    min-height: clamp(23rem, min(47vw, 66svh), 40rem);
     max-width: var(--home-rail);
     margin-inline: auto;
-    padding: clamp(2rem, 5vw, 5rem) var(--home-gutter);
+    padding: clamp(1.75rem, 4vw, 3rem) var(--home-gutter);
 }
 
 .home-banner {
@@ -46,6 +46,7 @@
     inset: 0;
     z-index: -1;
     display: grid;
+    overflow: hidden;
 }
 
 .home-banner::after {
@@ -59,7 +60,20 @@
     grid-area: 1 / 1;
     min-width: 0;
     min-height: 0;
+    position: relative;
     visibility: hidden;
+}
+
+.home-banner-slide:nth-child(1) { --home-art: url('../img/banner1.png'); }
+.home-banner-slide:nth-child(2) { --home-art: url('../img/banner2.png'); }
+.home-banner-slide:nth-child(3) { --home-art: url('../img/banner3.png'); }
+
+.home-banner-slide::before {
+    content: '';
+    position: absolute;
+    inset: -2rem;
+    background: var(--home-art) right center / cover no-repeat;
+    filter: blur(28px) brightness(0.53);
 }
 
 .home-banner-slide.active {
@@ -67,11 +81,16 @@
 }
 
 .home-banner img {
+    position: absolute;
+    inset-block: 0;
+    right: max(0px, calc((100% - var(--home-rail)) / 3));
     display: block;
-    width: 100%;
+    width: auto;
+    max-width: 100%;
     height: 100%;
-    object-fit: cover;
-    object-position: center 72%;
+    object-fit: contain;
+    object-position: right center;
+    mask-image: linear-gradient(90deg, transparent, #000 30% 88%, transparent);
 }
 
 .home-hero .hero-content {
@@ -83,7 +102,7 @@
 .home-hero h1 {
     margin: 0;
     color: var(--cream);
-    font: 500 clamp(1.8rem, 3.2vw, 3.5rem) / 1.13 'Cinzel', serif;
+    font: 500 clamp(1.65rem, 3vw, 3.1rem) / 1.13 'Cinzel', serif;
 }
 
 .home-hero-accent {
@@ -162,11 +181,13 @@
 
 @media (max-width: 700px) {
     .home-hero-inner {
-        min-height: clamp(24rem, 93vw, 36rem);
+        min-height: clamp(22rem, 72svh, 30rem);
     }
 
     .home-banner img {
-        object-position: 77% center;
+        right: 0;
+        object-position: right top;
+        mask-image: linear-gradient(90deg, transparent, #000 36%);
     }
 
     .home-banner::after {
