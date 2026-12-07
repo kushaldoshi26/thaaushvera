@@ -937,6 +937,13 @@ footer::before {
     filter: drop-shadow(0 4px 15px rgba(198, 167, 94, 0.3));
 }
 
+.footer-wordmark {
+    margin: 0 0 0.5rem;
+    color: var(--gold);
+    font: 600 clamp(1.25rem, 2.5vw, 1.65rem) / 1.2 'Cinzel', serif;
+    letter-spacing: 0.16em;
+}
+
 .footer-tagline {
     font-family: 'Playfair Display', serif;
     font-size: 1.1rem;

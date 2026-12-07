@@ -3,7 +3,8 @@
         <div class="footer-logo">
             <img src="{{ asset('assets/img/logo.png') }}" alt="AUSHVERA" onerror="this.style.display='none'">
         </div>
-        <p class="footer-tagline">Rooted in heritage. Refined for modern ritual.</p>
+        <p class="footer-wordmark">AUSHVERA</p>
+        <p class="footer-tagline">Where Purity Wears a Crown.</p>
         <div class="footer-divider"></div>
     </div>
 

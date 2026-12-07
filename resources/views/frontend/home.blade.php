@@ -31,8 +31,8 @@
                     <img src="{{ asset('assets/img/pattern.png') }}" alt="">
                 </div>
                 <h1>Discover The <span class="home-hero-accent">Healing Wisdom</span> of Ayurveda</h1>
-                <div class="ornamental-divider">
-                    <img src="{{ asset('assets/img/pattern.png') }}" alt="" style="transform: scaleY(-1);">
+                <div class="ornamental-divider ornamental-divider--reflected">
+                    <img src="{{ asset('assets/img/pattern.png') }}" alt="">
                 </div>
                 <a href="{{ route('products') }}" class="cta-primary">SHOP NOW</a>
             </div>
@@ -43,8 +43,8 @@
                     <img src="{{ asset('assets/img/pattern.png') }}" alt="">
                 </div>
                 <h1>Embrace <span class="home-hero-accent">Ancient Rituals</span> for Modern Life</h1>
-                <div class="ornamental-divider">
-                    <img src="{{ asset('assets/img/pattern.png') }}" alt="" style="transform: scaleY(-1);">
+                <div class="ornamental-divider ornamental-divider--reflected">
+                    <img src="{{ asset('assets/img/pattern.png') }}" alt="">
                 </div>
                 <a href="{{ route('ritual') }}" class="cta-primary">EXPLORE RITUALS</a>
             </div>
