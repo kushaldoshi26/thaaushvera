@@ -22,4 +22,18 @@ class StorefrontSessionTest extends TestCase
     {
         $this->get('/auth/google/debug')->assertNotFound();
     }
+
+    public function test_customer_cannot_open_the_admin_dashboard(): void
+    {
+        $this->actingAs(new User(['role' => 'user', 'is_active' => true]))
+            ->get(route('admin.dashboard'))
+            ->assertRedirect(route('profile', ['intent' => 'admin-login']));
+    }
+
+    public function test_admin_profile_redirect_uses_authenticated_session(): void
+    {
+        $this->actingAs(new User(['role' => 'admin', 'is_active' => true]))
+            ->get(route('profile'))
+            ->assertRedirect(route('admin.dashboard'));
+    }
 }

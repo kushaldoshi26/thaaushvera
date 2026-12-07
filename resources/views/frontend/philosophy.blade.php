@@ -203,8 +203,14 @@
         }
         
         .philosophy-hero h1 {
-            font-size: 36px;
+            font-size: clamp(1.75rem, 5vw, 2.25rem);
+            letter-spacing: clamp(2px, 0.75vw, 8px);
+            overflow-wrap: anywhere;
         }
+    }
+
+    @media (max-width: 480px) {
+        .philosophy-hero, .philosophy-content, .closing-section { padding-inline: 1rem; }
     }
 </style>
 @endpush

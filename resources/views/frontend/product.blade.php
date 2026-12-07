@@ -53,10 +53,16 @@
 .trust-item { font-size: 13px; color: #666; display: flex; align-items: center; gap: 5px; }
 @media (max-width: 768px) {
     .product-hero { padding-top: 90px; }
+    .product-hero .product-container { grid-template-columns: minmax(0, 1fr) !important; }
     .product-gallery { position: static; }
     .product-title { font-size: clamp(1.75rem, 6vw, 2.625rem); }
     .product-rating, .price-section, .delivery-frequency, .bundle-offers { flex-wrap: wrap; }
     .delivery-frequency select { max-width: 100%; }
+    .product-reviews { padding-inline: 1rem; }
+}
+.product-reviews { background: var(--beige); padding-block: 4rem 6rem; }
+@media (min-width: 769px) {
+    .product-reviews { padding-inline: 3rem; }
 }
 </style>
 @endpush
@@ -154,7 +160,7 @@
             </div>
         </div>
 {{-- Reviews Section --}}
-<section style="padding: 4rem 3rem 6rem; background: var(--beige);">
+<section class="product-reviews">
     <div style="max-width: 1200px; margin: 0 auto;">
         <h2 style="font-family: 'Cinzel', serif; font-size: 32px; color: var(--navy-deep); text-align: center; margin-bottom: 16px;">Customer Reviews</h2>
         <div style="width: 60px; height: 2px; background: var(--gold); margin: 0 auto 40px;"></div>
