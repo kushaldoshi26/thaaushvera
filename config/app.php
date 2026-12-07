@@ -1,9 +1,6 @@
 <?php
 
 return [
-    'storefront_orders_enabled' => env('STOREFRONT_ORDERS_ENABLED', false),
-    'storefront_india_shipping' => env('STOREFRONT_INDIA_SHIPPING'),
-    'storefront_noindex' => env('STOREFRONT_NOINDEX', false),
 
     /*
     |--------------------------------------------------------------------------

@@ -149,8 +149,8 @@ var api = {
     },
 
     // Orders
-    async checkout(address) {
-        return this.request('/checkout', { method: 'POST', auth: true, body: { address } });
+    async checkout() {
+        return this.request('/checkout', { method: 'POST', auth: true });
     },
 
     async getOrders() {
@@ -159,6 +159,14 @@ var api = {
 
     async getOrder(id) {
         return this.request(`/orders/${id}`, { auth: true });
+    },
+
+    async payOrder(id, method) {
+        return this.request(`/orders/${id}/pay`, {
+            method: 'POST',
+            auth: true,
+            body: { method }
+        });
     },
 
     async cancelOrder(id) {

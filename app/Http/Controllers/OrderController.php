@@ -114,25 +114,8 @@ class OrderController extends Controller
      */
     public function checkout(Request $request)
     {
-        abort_unless(config('app.storefront_orders_enabled'), 503, 'Online ordering is currently unavailable.');
-        $shipping = config('app.storefront_india_shipping');
-        abort_unless(is_numeric($shipping) && (float) $shipping >= 0, 503, 'Shipping is currently unavailable.');
-        $validated = $request->validate([
-            'address' => 'required|array:name,line,city,state,pincode,phone',
-            'address.name' => 'required|string|max:100',
-            'address.line' => 'required|string|max:250',
-            'address.city' => 'required|string|max:100',
-            'address.state' => 'required|string|max:100',
-            'address.pincode' => 'required|digits:6',
-            'address.phone' => 'required|string|regex:/^[+0-9 ()-]{8,20}$/',
-        ]);
-
         try {
-            $order = $this->orderService->createFromCart(
-                $request->user(),
-                $validated['address'] + ['country' => 'IN'],
-                (float) $shipping,
-            );
+            $order = $this->orderService->createFromCart($request->user());
 
             return response()->json([
                 'success' => true,
@@ -140,7 +123,6 @@ class OrderController extends Controller
                 'data' => [
                     'id' => $order->id,
                     'total_amount' => $order->total_amount,
-                    'shipping_amount' => $order->shipping_amount,
                     'status' => $order->status,
                     'created_at' => $order->created_at,
                 ]
@@ -212,5 +194,21 @@ class OrderController extends Controller
         }
     }
 
+    /**
+     * DEPRECATED: Simulated payment (Frontend should use Razorpay)
+     */
+    public function pay(Request $request, $orderId)
+    {
+        // For backwards compatibility or simplified testing
+        try {
+            $order = Order::where('user_id', $request->user()->id)->findOrFail($orderId);
+            $this->orderService->updateStatus($order, 'processing', 'paid');
+            $order->update(['payment_method' => $request->method ?? 'simulated', 'transaction_id' => 'sim_' . uniqid()]);
+            
+            return response()->json(['success' => true, 'message' => 'Simulated payment successful']);
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+    }
 }
 

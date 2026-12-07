@@ -15,7 +15,11 @@ class CartService
      */
     public function getCart(User $user): Cart
     {
-        return $user->cart()->firstOrCreate([]);
+        $cart = $user->cart;
+        if (!$cart) {
+            $cart = $user->cart()->create();
+        }
+        return $cart;
     }
 
     /**
@@ -23,7 +27,7 @@ class CartService
      */
     public function addItem(User $user, int $productId, int $quantity): CartItem
     {
-        $product = Product::active()->findOrFail($productId);
+        $product = Product::findOrFail($productId);
         $cart = $this->getCart($user);
 
         // Stock validation
@@ -41,18 +45,13 @@ class CartService
         }
 
         // Add or update
-        return \Illuminate\Support\Facades\DB::transaction(function () use ($cart, $product, $productId, $quantity) {
-            Cart::whereKey($cart->id)->lockForUpdate()->firstOrFail();
-            $item = $cart->items()->firstOrNew(['product_id' => $productId]);
-            $total = (int) $item->quantity + $quantity;
-            if ($product->track_inventory && $total > $product->stock) {
-                throw new Exception('Requested quantity exceeds available stock');
-            }
-            $item->quantity = $total;
-            $item->save();
+        $cartItem = $cart->items()->updateOrCreate(
+            ['product_id' => $productId],
+            ['quantity' => \DB::raw("quantity + $quantity")]
+        );
 
-            return $item;
-        });
+        // Refresh to get actual quantity if updated via DB::raw
+        return $cartItem->refresh();
     }
 
     /**

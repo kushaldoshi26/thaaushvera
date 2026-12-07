@@ -4,7 +4,7 @@
         <div class="nav-left">
             <ul class="nav-links">
                 <li><a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">HOME</a></li>
-                <li><a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">OUR STORY</a></li>
+                <li><a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">ABOUT</a></li>
                 <li><a href="{{ route('philosophy') }}" class="{{ request()->routeIs('philosophy') ? 'active' : '' }}">PHILOSOPHY</a></li>
             </ul>
         </div>
@@ -18,7 +18,7 @@
         <!-- Right Links + Icons -->
         <div class="nav-right">
             <ul class="nav-links">
-                <li><a href="{{ route('products') }}" class="{{ request()->routeIs('products', 'ashvattha') ? 'active' : '' }}">COLLECTION</a></li>
+                <li><a href="{{ route('products') }}" class="{{ request()->routeIs('products') ? 'active' : '' }}">PRODUCT</a></li>
                 <li><a href="{{ route('ritual') }}" class="{{ request()->routeIs('ritual') ? 'active' : '' }}">RITUAL</a></li>
                 <li><a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'active' : '' }}">CONTACT</a></li>
             </ul>
@@ -55,9 +55,9 @@
         </div>
         <ul class="nav-drawer-links">
             <li><a href="{{ route('home') }}" class="{{ request()->routeIs('home') ? 'active' : '' }}">Home</a></li>
-            <li><a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">Our Story</a></li>
+            <li><a href="{{ route('about') }}" class="{{ request()->routeIs('about') ? 'active' : '' }}">About</a></li>
             <li><a href="{{ route('philosophy') }}" class="{{ request()->routeIs('philosophy') ? 'active' : '' }}">Philosophy</a></li>
-            <li><a href="{{ route('products') }}" class="{{ request()->routeIs('products', 'ashvattha') ? 'active' : '' }}">Collection</a></li>
+            <li><a href="{{ route('products') }}" class="{{ request()->routeIs('products') ? 'active' : '' }}">Product</a></li>
             <li><a href="{{ route('ritual') }}" class="{{ request()->routeIs('ritual') ? 'active' : '' }}">Ritual</a></li>
             <li><a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'active' : '' }}">Contact</a></li>
             <li><a href="{{ route('cart') }}" class="{{ request()->routeIs('cart') ? 'active' : '' }}">Cart</a></li>

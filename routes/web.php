@@ -28,19 +28,6 @@ Route::get('/payment', [WebController::class, 'payment'])->name('payment');
 
 // Legal
 Route::get('/terms', [WebController::class, 'terms'])->name('terms');
-Route::view('/collection/ashvattha-classic', 'frontend.brand.ashvattha')->name('ashvattha');
-Route::get('/sitemap.xml', [WebController::class, 'sitemap'])->name('sitemap');
-Route::get('/robots.txt', function () {
-    $rules = app()->isProduction() && !config('app.storefront_noindex')
-        ? "Disallow: /admin\nDisallow: /api\nDisallow: /checkout\nDisallow: /payment\nSitemap: " . route('sitemap')
-        : 'Disallow: /';
-
-    return response("User-agent: *\n{$rules}\n")->header('Content-Type', 'text/plain; charset=UTF-8');
-});
-foreach (['privacy' => '/privacy', 'shipping' => '/shipping', 'returns' => '/returns',
-    'faq' => '/faq', 'safety' => '/product-safety'] as $page => $url) {
-    Route::get($url, [WebController::class, 'brandPage'])->defaults('page', $page)->name($page);
-}
 
 // Profile & Auth Redirects
 Route::get('/profile', [WebController::class, 'profile'])->name('profile');

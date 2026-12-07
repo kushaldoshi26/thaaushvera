@@ -193,39 +193,19 @@
         <div id="cart-content">
             <!-- Cart dynamically loaded here by script -->
         </div>
-        @if(config('app.storefront_orders_enabled') && is_numeric(config('app.storefront_india_shipping')))
-            <form id="checkout-address" class="editorial-form" hidden>
-                <h2>Delivery Address in India</h2>
-                <label>Recipient name <input name="name" autocomplete="shipping name" required maxlength="100"></label>
-                <label>Street address <input name="line" autocomplete="shipping street-address" required maxlength="250"></label>
-                <label>City <input name="city" autocomplete="shipping address-level2" required maxlength="100"></label>
-                <label>State <input name="state" autocomplete="shipping address-level1" required maxlength="100"></label>
-                <label>PIN code <input name="pincode" autocomplete="shipping postal-code" inputmode="numeric" pattern="[0-9]{6}" required></label>
-                <label>Phone <input name="phone" type="tel" autocomplete="shipping tel" required maxlength="20"></label>
-                <button type="submit" class="btn-gold">Proceed to Payment</button>
-            </form>
-        @else
-            <p>Online ordering is currently unavailable. <a href="{{ route('contact') }}">Ask about availability</a>.</p>
-        @endif
     </div>
 </section>
 @endsection
 
 @push('scripts')
-<script src="{{ asset('api-config.js') }}"></script>
 <script>
     const productsRoute = "{{ route('products') }}";
-    const shipping = @json(config('app.storefront_india_shipping'));
-    const checkoutForm = document.getElementById('checkout-address');
-    const formatInr = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
-    const escapeHtml = value => String(value).replace(/[&<>"']/g, character =>
-        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]);
+    const paymentRoute = "{{ url('/checkout') }}";
     
     // Load cart from localStorage
     function renderCart() {
         let cart = JSON.parse(localStorage.getItem('cart')) || [];
         const cartContent = document.getElementById('cart-content');
-        if (checkoutForm) checkoutForm.hidden = cart.length === 0;
         
         if (cart.length === 0) {
             cartContent.innerHTML = '<div class="cart-empty"><p>Your cart is empty</p><a href="' + productsRoute + '" class="btn-outline">Shop Now</a></div>';
@@ -242,14 +222,14 @@
             
             itemsHTML += `
                 <div class="cart-item-row">
-                    <img src="${escapeHtml(imgPath)}" alt="${escapeHtml(item.name)}" class="cart-item-img">
+                    <img src="${imgPath}" alt="${item.name}" class="cart-item-img" onerror="this.src='{{ asset('assets/img/product.jpeg') }}'">
                     <div class="cart-item-info">
-                        <h3>${escapeHtml(item.name)}</h3>
-                        <p>${escapeHtml(item.description || 'Botanical wellness')}</p>
+                        <h3>${item.name}</h3>
+                        <p>${item.description || 'Premium Product'}</p>
                     </div>
                     <div class="cart-qty">
                         <button onclick="updateQuantity(${index}, -1)">−</button>
-                        <span>${Number(item.quantity) || 1}</span>
+                        <span>${item.quantity || 1}</span>
                         <button onclick="updateQuantity(${index}, 1)">+</button>
                     </div>
                     <div class="cart-price">₹${itemTotal.toFixed(2)}</div>
@@ -260,30 +240,55 @@
         
         itemsHTML += '</div>';
         
-        const total = subtotal + Number(shipping ?? 0);
+        let discountPct = window.appliedDiscountPct || 0;
+        let discountStr = '';
+        let discountDisplay = 'none';
+        let discountAmount = 0;
+        
+        if (discountPct > 0) {
+            discountAmount = subtotal * (discountPct / 100);
+            discountDisplay = 'flex';
+            discountStr = window.appliedDiscountCode || '';
+        }
+        
+        let total = Math.max(0, subtotal - discountAmount);
         
         itemsHTML += `
             <div class="cart-summary">
                 <div class="cart-summary-row">
                     <span>Subtotal</span>
-                    <span id="subtotal">${formatInr(subtotal)}</span>
+                    <span id="subtotal">₹${subtotal.toFixed(2)}</span>
+                </div>
+                <div class="cart-summary-row" style="border-bottom: 1px solid rgba(198, 167, 94, 0.1);">
+                    <div style="display: flex; gap: 10px; width: 100%;">
+                        <input type="text" id="couponCode" placeholder="Enter coupon code" style="flex: 1; padding: 10px; border: 1px solid rgba(198, 167, 94, 0.3);">
+                        <button onclick="applyCoupon()" style="padding: 10px 20px; background: var(--gold); color: white; border: none; cursor: pointer;">Apply</button>
+                    </div>
+                </div>
+                <div class="cart-summary-row" id="discountRow" style="display: ${discountDisplay}; color: green;">
+                    <span>Discount (<span id="discountLabel">${discountStr}</span>)</span>
+                    <span id="discountAmount">-₹${discountAmount.toFixed(2)}</span>
                 </div>
                 <div class="cart-summary-row">
                     <span>Shipping</span>
-                    <span>${shipping == null ? 'Unavailable' : formatInr(shipping)}</span>
+                    <span>Free</span>
                 </div>
                 <div class="cart-summary-row">
-                    <span>Estimated Total</span>
-                    <span id="totalAmount">${shipping == null ? 'Unavailable' : formatInr(total)}</span>
+                    <span>Total</span>
+                    <span id="totalAmount">₹${total.toFixed(2)}</span>
                 </div>
             </div>
             <div class="cart-actions">
                 <a href="${productsRoute}" class="btn-outline">Continue Shopping</a>
+                <button class="btn-gold" onclick="proceedToCheckout()">Proceed to Checkout</button>
             </div>
         `;
         
         cartContent.innerHTML = itemsHTML;
         
+        localStorage.setItem('orderSubtotal', subtotal.toFixed(2));
+        localStorage.setItem('orderTotal', total.toFixed(2));
+        localStorage.setItem('orderShipping', 0);
     }
     
     function updateQuantity(index, change) {
@@ -306,8 +311,7 @@
         renderCart();
     }
     
-    async function proceedToCheckout(event) {
-        event.preventDefault();
+    async function proceedToCheckout() {
         const cart = JSON.parse(localStorage.getItem('cart')) || [];
         if (cart.length === 0) {
             alert('Your cart is empty');
@@ -321,39 +325,78 @@
             return;
         }
 
-        const btn = checkoutForm.querySelector('button[type="submit"]');
+        const btn = document.querySelector('.btn-gold');
         const oldText = btn.textContent;
         btn.textContent = 'Processing...';
         btn.disabled = true;
 
         try {
             // First, sync local cart to server (clear old cart then add items)
-            await api.clearCart();
+            try { await api.clearCart(); } catch(e) {}
             
             for (const item of cart) {
                 await api.addToCart(item.id, item.quantity || 1);
             }
 
             // Create Order
-            const response = await api.checkout(Object.fromEntries(new FormData(checkoutForm)));
+            const response = await api.checkout();
             
             if (response.success && response.data && response.data.id) {
                 localStorage.removeItem('cart');
-                window.location.href = `/payment?id=${encodeURIComponent(response.data.id)}`;
+                window.location.href = `/payment?id=${response.data.id}&amount=${localStorage.getItem('orderTotal')}`;
             } else {
                 alert(response.message || 'Failed to create order');
             }
         } catch (err) {
             console.error(err);
-            alert(err.message || 'Checkout error. Please try again.');
+            alert('Checkout error. Please try again.');
         } finally {
             btn.textContent = oldText;
             btn.disabled = false;
         }
     }
 
+    async function applyCoupon() {
+        const code = document.getElementById('couponCode').value.toUpperCase().trim();
+        if (!code) {
+            alert('Please enter a coupon code');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/coupons/validate', {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
+                },
+                body: JSON.stringify({ code: code })
+            });
+
+            const data = await response.json();
+
+            if (data.valid) {
+                window.appliedDiscountPct = data.discount_percent || 0;
+                window.appliedDiscountCode = code;
+                renderCart();
+                alert('Coupon applied successfully! ' + window.appliedDiscountPct + '% off.');
+            } else {
+                alert(data.message || 'Invalid coupon code');
+            }
+        } catch (error) {
+            // Offline fallback or error
+            if(code === '10OFF') {
+                window.appliedDiscountPct = 10;
+                window.appliedDiscountCode = code;
+                renderCart();
+                alert('Coupon applied successfully! 10% off.');
+            } else {
+                alert('Invalid coupon code');
+            }
+        }
+    }
+
     // Initial render
-    checkoutForm?.addEventListener('submit', proceedToCheckout);
     renderCart();
 </script>
 @endpush
