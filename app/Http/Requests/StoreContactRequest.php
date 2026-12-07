@@ -20,8 +20,9 @@ class StoreContactRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'    => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z\s\-\'\.]+$/'],
-            'email'   => ['required', 'email:rfc,dns', 'max:150'],
+            'name'    => ['required', 'string', 'max:100'],
+            'email'   => ['required', 'email:rfc', 'max:150'],
+            'subject' => ['required', 'string', 'max:150', 'not_regex:/[\r\n]/'],
             'message' => ['required', 'string', 'min:10', 'max:2000'],
         ];
     }
@@ -35,7 +36,6 @@ class StoreContactRequest extends FormRequest
             'name.required'    => 'Your name is required',
             'name.string'      => 'Your name must be a valid text string',
             'name.max'         => 'Your name cannot exceed 100 characters',
-            'name.regex'       => 'Your name contains invalid characters',
             
             'email.required'   => 'Your email address is required',
             'email.email'      => 'Please provide a valid email address',

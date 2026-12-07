@@ -15,22 +15,26 @@ class OrderService
     /**
      * Create an order from a user's cart
      */
-    public function createFromCart(User $user): Order
+    public function createFromCart(User $user, array $shippingAddress, float $shipping): Order
     {
-        $cart = $user->cart;
-        if (!$cart || $cart->items->isEmpty()) {
+        $cart = $user->cart()->first();
+        if (!$cart) {
             throw new Exception('Cart is empty');
         }
 
-        return DB::transaction(function () use ($user, $cart) {
-            $totalAmount = 0;
+        return DB::transaction(function () use ($user, $cart, $shippingAddress, $shipping) {
+            $cart->newQuery()->whereKey($cart->getKey())->lockForUpdate()->firstOrFail();
+            $items = $cart->items()->get();
+            if ($items->isEmpty()) {
+                throw new Exception('Cart is empty');
+            }
+
+            $totalAmount = $shipping;
             $itemsData = [];
 
-            foreach ($cart->items as $cartItem) {
-                $product = $cartItem->product;
-
+            foreach ($items->sortBy('product_id') as $cartItem) {
                 // Final stock check with lock
-                $lockedProduct = Product::lockForUpdate()->find($product->id);
+                $lockedProduct = Product::active()->lockForUpdate()->findOrFail($cartItem->product_id);
                 if ($lockedProduct->track_inventory && $lockedProduct->stock < $cartItem->quantity) {
                     throw new Exception("Insufficient stock for {$lockedProduct->name}");
                 }
@@ -49,6 +53,8 @@ class OrderService
             // Create Order
             $order = $user->orders()->create([
                 'total_amount' => $totalAmount,
+                'shipping_address' => $shippingAddress,
+                'shipping_amount' => $shipping,
                 'status' => 'pending',
                 'payment_status' => 'pending'
             ]);

@@ -16,35 +16,27 @@ class WebController extends Controller
 {
     public function home()
     {
-        try {
-            $products = Product::with('category')
-                ->latest()
-                ->take(4)
-                ->get();
-        } catch (\Exception $e) {
-            $products = collect();
-        }
-        return view('frontend.home', compact('products'));
+        return view('frontend.brand.home');
     }
 
     public function about()
     {
-        return view('frontend.about');
+        return $this->brandPage('about');
     }
 
     public function philosophy()
     {
-        return view('frontend.philosophy');
+        return $this->brandPage('philosophy');
     }
 
     public function ritual()
     {
-        return view('frontend.ritual');
+        return $this->brandPage('ritual');
     }
 
     public function contact()
     {
-        return view('frontend.contact');
+        return view('frontend.brand.contact');
     }
 
     public function up()
@@ -58,21 +50,27 @@ class WebController extends Controller
 
         // Send email to admin/support
         try {
-            Mail::to(config('app.admin_email', 'admin@aushvera.com'))
+            if (in_array(config('mail.default'), ['log', 'array'], true)) {
+                throw new \RuntimeException('Contact mail transport is not configured.');
+            }
+            Mail::to('aushveraglobalbiz1718@gmail.com')
                 ->send(new ContactMail($validated));
 
             return back()->with('contact_success', 'Thank you for reaching out! We\'ll get back to you soon.');
         } catch (\Exception $e) {
-            // Log the error but don't show it to user
-            \Log::error('Contact form email failed: ' . $e->getMessage());
-
-            // Still show success to user (email will be sent later via queue)
-            return back()->with('contact_success', 'Thank you for reaching out! We\'ll get back to you soon.');
+            \Log::warning('Contact form message could not be delivered.', ['type' => $e::class]);
+            return back()->withInput()->withErrors([
+                'delivery' => 'We could not send your message. Please try again or email us directly.',
+            ]);
         }
     }
 
     public function products(Request $request)
     {
+        if (!config('app.storefront_orders_enabled')) {
+            return view('frontend.brand.collection');
+        }
+
         $productsQuery = Product::with('category');
 
         if ($request->filled('search')) {
@@ -91,6 +89,10 @@ class WebController extends Controller
 
     public function product(Request $request)
     {
+        if (!config('app.storefront_orders_enabled')) {
+            return redirect()->route('ashvattha');
+        }
+
         $productId = $request->query('id');
         if ($productId) {
             $product = Product::with(['category', 'reviews.user'])->findOrFail($productId);
@@ -116,6 +118,8 @@ class WebController extends Controller
 
     public function payment()
     {
+        abort_unless(config('app.storefront_orders_enabled'), 404);
+
         return view('frontend.payment');
     }
 
@@ -131,7 +135,24 @@ class WebController extends Controller
 
     public function terms()
     {
-        return view('frontend.terms');
+        return $this->brandPage('terms');
+    }
+
+    public function brandPage(string $page)
+    {
+        $content = config("brand_pages.{$page}");
+        abort_unless(is_array($content), 404);
+
+        return view('frontend.brand.page', $content + ['page' => $page]);
+    }
+
+    public function sitemap()
+    {
+        $routes = ['home', 'about', 'philosophy', 'products', 'ashvattha', 'ritual', 'contact',
+            'terms', 'privacy', 'shipping', 'returns', 'faq', 'safety'];
+
+        return response()->view('frontend.brand.sitemap', compact('routes'))
+            ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
     // ─── Admin (view-only routes, actual data via API) ───────────────────────

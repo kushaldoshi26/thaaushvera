@@ -66,6 +66,8 @@
     visibility: visible;
 }
 
+.home-banner picture { display: block; width: 100%; height: 100%; }
+
 .home-banner img {
     display: block;
     width: 100%;

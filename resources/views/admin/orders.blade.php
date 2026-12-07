@@ -63,6 +63,14 @@
                     <td>
                         <div><strong>{{ $order->user->name ?? 'Guest' }}</strong></div>
                         <div class="text-sm text-muted">{{ $order->user->email ?? '—' }}</div>
+                        @if($order->shipping_address)
+                            <details class="text-sm">
+                                <summary>Delivery address</summary>
+                                @foreach(['name', 'line', 'city', 'state', 'pincode', 'phone'] as $field)
+                                    <div>{{ $order->shipping_address[$field] ?? '' }}</div>
+                                @endforeach
+                            </details>
+                        @endif
                     </td>
                     <td class="text-muted text-sm">{{ $order->created_at->format('M d, Y') }}<br>{{ $order->created_at->format('H:i') }}</td>
                     <td><strong>₹{{ number_format($order->total_amount, 2) }}</strong></td>

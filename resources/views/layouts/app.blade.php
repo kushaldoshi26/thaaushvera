@@ -7,6 +7,7 @@
     {{-- Use the original complete styles.css which has all nav, hero, banner, footer styles --}}
     <link rel="stylesheet" href="{{ asset('styles.css') }}">
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/editorial.css') }}">
     @stack('styles')
 </head>
 <body class="@yield('body-class')">
@@ -14,7 +15,7 @@
     <main id="main-content">
         @yield('content')
     </main>
-    @include('partials.footer')
+    @include('partials.brand-footer')
     @stack('scripts')
     {{-- Veda AI Chatbot Widget --}}
     <script src="{{ asset('assets/js/chatbot.js') }}" defer></script>

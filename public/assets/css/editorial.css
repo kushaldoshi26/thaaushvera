@@ -1,0 +1,77 @@
+.editorial-store {
+    --navy-deep: #101C32;
+    --gold: #C0A16A;
+    --cream: #F6F3EC;
+    --beige: #eee9df;
+    --charcoal: #202020;
+    --editorial-serif: 'Cormorant Garamond', Georgia, serif;
+    --editorial-gutter: clamp(1.125rem, 5vw, 5rem);
+    color: var(--charcoal);
+    font-family: Inter, sans-serif;
+}
+.editorial-store h1, .editorial-store h2, .editorial-store h3 {
+    font-family: var(--editorial-serif);
+    font-weight: 600;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+}
+.editorial-store h1 { font-size: clamp(2.4rem, 5.5vw, 5rem); }
+.editorial-store h2 { font-size: clamp(2rem, 3.5vw, 3.5rem); margin-block-end: 1rem; }
+.editorial-store h3 { font-size: clamp(1.45rem, 2.5vw, 2rem); margin-block: 1rem 0.5rem; }
+.editorial-store p { line-height: 1.7; margin-block: 0.6rem 1rem; }
+.editorial-store .brand-wordmark { letter-spacing: 0.2em; font-weight: 600; }
+.editorial-store .editorial-lead { font-family: var(--editorial-serif); font-size: 1.55rem; }
+.editorial-store .editorial-section { padding: clamp(2.75rem, 7vw, 6rem) var(--editorial-gutter); background: var(--cream); }
+.editorial-store .editorial-muted { background: #fff; }
+.editorial-store .editorial-signature, .editorial-store .editorial-page-hero {
+    background: var(--navy-deep);
+    color: var(--cream);
+}
+.editorial-store .editorial-signature h2, .editorial-store .editorial-page-hero h1 { color: inherit; }
+.editorial-page-hero { padding: clamp(8rem, 13vw, 12rem) var(--editorial-gutter) clamp(2.5rem, 6vw, 5rem); }
+.editorial-rail, .editorial-narrow { width: 100%; margin-inline: auto; }
+.editorial-rail { max-width: 78rem; }
+.editorial-narrow { max-width: 43rem; }
+.editorial-grid, .editorial-steps { display: grid; gap: clamp(1.5rem, 4vw, 4rem); }
+.editorial-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+.editorial-grid--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.editorial-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); list-style-position: inside; margin-block: 1.5rem; }
+.editorial-steps h3 { display: inline; }
+.editorial-product { padding-top: clamp(8rem, 13vw, 12rem) !important; }
+.editorial-product-image { display: block; width: 100%; max-height: 33rem; object-fit: contain; }
+.editorial-specs { margin-block: 1.5rem; }
+.editorial-specs dt { font-weight: 600; }
+.editorial-specs dd { margin: 0 0 0.6rem; }
+.editorial-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.editorial-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 100%;
+    min-height: 44px;
+    padding: 0.7rem 1rem;
+    border: 1px solid var(--navy-deep);
+    background: var(--navy-deep);
+    color: #fff;
+    text-decoration: none;
+    text-align: center;
+    font: 600 0.875rem/1.25 Inter, sans-serif;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+.home-hero .editorial-button { background: var(--gold); border-color: var(--gold); color: var(--navy-deep); }
+.home-hero .editorial-button--outline { background: var(--navy-deep); border-color: var(--gold); color: #fff; }
+.editorial-store .home-hero h1 { color: var(--cream); font-family: var(--editorial-serif); }
+.editorial-store .home-hero .brand-wordmark { color: var(--gold); }
+.editorial-page-hero a, .editorial-signature a { color: var(--cream); overflow-wrap: anywhere; }
+.editorial-form { display: grid; align-content: start; gap: 0.65rem; min-width: 0; }
+.editorial-form[hidden] { display: none; }
+.editorial-form input, .editorial-form textarea { width: 100%; padding: 0.75rem; border: 1px solid #777; background: white; color: #202020; font: inherit; }
+.editorial-store :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.editorial-faq { padding-block: 1rem; border-bottom: 1px solid var(--gold); }
+.editorial-faq summary { cursor: pointer; font-weight: 600; }
+@media (max-width: 760px) {
+    .editorial-grid { grid-template-columns: minmax(0, 1fr); }
+    .editorial-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .editorial-store .home-hero h1 { font-size: clamp(1.9rem, 5vw, 3rem); }
+}
