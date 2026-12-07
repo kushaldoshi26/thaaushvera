@@ -10,7 +10,7 @@
     <div class="order-summary" style="text-align: left; background: #f9fafb; padding: 20px; border-radius: 8px; margin-bottom: 32px;">
         <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
             <span>Order Total:</span>
-            <strong id="orderAmount" style="font-size: 18px; color: #111827;">₹0.00</strong>
+            <strong id="orderAmount" style="font-size: 18px; color: #111827;">Shown in secure checkout</strong>
         </div>
     </div>
 
@@ -28,7 +28,6 @@
 document.addEventListener('DOMContentLoaded', function() {
     const urlParams = new URLSearchParams(window.location.search);
     const orderId = urlParams.get('id');
-    const amount = urlParams.get('amount');
 
     if (!orderId) {
         window.location.href = '/cart';
@@ -36,17 +35,14 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     document.getElementById('orderDisplayId').textContent = '#' + orderId;
-    document.getElementById('orderAmount').textContent = '₹' + parseFloat(amount).toLocaleString('en-IN');
 
     document.getElementById('payButton').addEventListener('click', function() {
         const options = {
             "key": "{{ config('services.razorpay.key') }}",
-            "amount": parseFloat(amount) * 100, // Amount in paise
             "currency": "INR",
             "name": "AUSHVERA",
             "description": "Order #" + orderId,
             "image": "{{ asset('assets/img/logo.png') }}",
-            "order_id": "", // This should be generated from Razorpay backend if using API, but for simple flow we use signature
             "handler": function (response) {
                 // Success callback
                 verifyPayment(response);
@@ -61,13 +57,14 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         };
 
-        // If we want to be more secure, we should fetch razorpay_order_id from backend first
-        // But for now, let's assume direct payment or simplified flow
         fetch('/api/payment/create-razorpay-order', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + localStorage.getItem('auth_token')
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                ...(localStorage.getItem('auth_token') && localStorage.getItem('auth_token') !== 'session_auth'
+                    ? { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') } : {})
             },
             body: JSON.stringify({ order_id: orderId })
         })
@@ -75,6 +72,8 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(data => {
             if (data.success) {
                 options.order_id = data.razorpay_order_id;
+                options.amount = Math.round(Number(data.amount) * 100);
+                document.getElementById('orderAmount').textContent = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(data.amount);
                 const rzp = new Razorpay(options);
                 rzp.open();
             } else {
@@ -89,7 +88,10 @@ document.addEventListener('DOMContentLoaded', function() {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'Authorization': 'Bearer ' + localStorage.getItem('auth_token')
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                ...(localStorage.getItem('auth_token') && localStorage.getItem('auth_token') !== 'session_auth'
+                    ? { 'Authorization': 'Bearer ' + localStorage.getItem('auth_token') } : {})
             },
             body: JSON.stringify({
                 razorpay_order_id: response.razorpay_order_id,
@@ -101,7 +103,7 @@ document.addEventListener('DOMContentLoaded', function() {
         .then(res => res.json())
         .then(data => {
             if (data.success) {
-                window.location.href = '/orders?success=1';
+                window.location.href = '/profile';
             } else {
                 alert(data.message || 'Payment verification failed');
             }

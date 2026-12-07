@@ -343,7 +343,7 @@
             
             if (response.success && response.data && response.data.id) {
                 localStorage.removeItem('cart');
-                window.location.href = `/payment?id=${response.data.id}&amount=${localStorage.getItem('orderTotal')}`;
+                window.location.href = `/payment?id=${encodeURIComponent(response.data.id)}`;
             } else {
                 alert(response.message || 'Failed to create order');
             }

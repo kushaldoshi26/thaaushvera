@@ -250,14 +250,18 @@
 </body>
 </html>
     <script>
-        const API_URL = 'http://localhost:8000/api';
-        const token = localStorage.getItem('token');
-        const user = JSON.parse(localStorage.getItem('user'));
-        if (!user || user.role !== 'admin') window.location.href = '{{ url("/profile") }}';
+        const API_URL = @json(url('/api'));
+        const headers = { 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token()) };
+
+        function escapeCell(value) {
+            const cell = document.createElement('span');
+            cell.textContent = value ?? '';
+            return cell.innerHTML;
+        }
 
         async function loadAdmins() {
             try {
-                const response = await fetch(`${API_URL}/admin/admins`, { headers: { 'Authorization': `Bearer ${token}` }});
+                const response = await fetch(`${API_URL}/admin/admins`, { headers: headers});
                 const result = await response.json();
                 const admins = result.data || result;
                 const tbody = document.getElementById('adminsTable');
@@ -267,9 +271,9 @@
                 }
                 tbody.innerHTML = admins.map(admin => `
                     <tr class="border-b hover:bg-[#F7F4EE]">
-                        <td class="p-4 font-medium text-[#C6A75E]">${admin.name}</td>
-                        <td class="p-4 text-gray-600">${admin.email}</td>
-                        <td class="p-4 text-gray-600">${admin.admin_role || 'admin'}</td>
+                        <td class="p-4 font-medium text-[#C6A75E]">${escapeCell(admin.name)}</td>
+                        <td class="p-4 text-gray-600">${escapeCell(admin.email)}</td>
+                        <td class="p-4 text-gray-600">${escapeCell(admin.admin_role || 'admin')}</td>
                         <td class="p-4"><span class="px-2 py-1 text-xs rounded-full ${admin.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${admin.is_active ? 'Active' : 'Inactive'}</span></td>
                         <td class="p-4">
                             <button onclick="editAdmin(${admin.id})" class="text-[#C6A75E] hover:underline mr-2">Edit</button>
@@ -305,7 +309,7 @@
 
         async function editAdmin(id) {
             try {
-                const response = await fetch(`${API_URL}/admin/admins/${id}`, { headers: { 'Authorization': `Bearer ${token}` }});
+                const response = await fetch(`${API_URL}/admin/admins/${id}`, { headers: headers});
                 const result = await response.json();
                 const admin = result.data || result;
                 document.getElementById('editAdminId').value = admin.id;
@@ -333,7 +337,7 @@
             try {
                 const response = await fetch(`${API_URL}/admin/admins/${id}`, {
                     method: 'PUT',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    headers: { ...headers, 'Content-Type': 'application/json' },
                     body: JSON.stringify(data)
                 });
                 if (response.ok) {
@@ -371,7 +375,7 @@
             try {
                 const response = await fetch(`${API_URL}/admin/admins/${id}/reset-password`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                    headers: { ...headers, 'Content-Type': 'application/json' },
                     body: JSON.stringify({ password: newPassword })
                 });
                 if (response.ok) {
@@ -391,7 +395,7 @@
             try {
                 const response = await fetch(`${API_URL}/admin/admins/${id}/toggle-status`, {
                     method: 'POST',
-                    headers: { 'Authorization': `Bearer ${token}` }
+                    headers: headers
                 });
                 if (response.ok) {
                     alert('Status updated successfully!');
@@ -410,7 +414,7 @@
             try {
                 const response = await fetch(`${API_URL}/admin/admins/${id}`, {
                     method: 'DELETE',
-                    headers: { 'Authorization': `Bearer ${token}` }
+                    headers: headers
                 });
                 if (response.ok) {
                     alert('Admin deleted successfully!');

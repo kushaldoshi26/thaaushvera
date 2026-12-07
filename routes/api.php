@@ -87,7 +87,6 @@ Route::middleware(['web', 'auth:sanctum,web'])->group(function () {
     Route::get('/orders', [OrderController::class, 'index']);
     Route::get('/orders/{id}', [OrderController::class, 'show']);
     Route::put('/orders/{id}/cancel', [OrderController::class, 'cancel']);
-    Route::post('/orders/{id}/pay', [OrderController::class, 'pay']);
 
     // Review routes
     Route::post('/reviews', [ReviewController::class, 'store']);
@@ -201,7 +200,7 @@ Route::middleware(['web', 'auth:sanctum,web', 'admin'])->prefix('admin')->group(
 Route::post('/coupons/validate', [CouponController::class, 'validate']);
 
 // Payment verification
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['web', 'auth:sanctum,web'])->group(function () {
     Route::post('/payment/create-razorpay-order', [\App\Http\Controllers\PaymentController::class, 'createRazorpayOrder']);
     Route::post('/payment/verify', [\App\Http\Controllers\PaymentController::class, 'verifyPayment']);
 });

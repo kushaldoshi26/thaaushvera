@@ -14,19 +14,26 @@ class PaymentController extends Controller
      */
     public function createRazorpayOrder(Request $request)
     {
-        try {
-            $request->validate([
-                'order_id' => 'required|exists:orders,id'
-            ]);
+        $validated = $request->validate(['order_id' => ['required', 'integer']]);
+        $order = $request->user()->orders()->findOrFail($validated['order_id']);
+        abort_if($order->payment_status === 'paid', 409, 'This order is already paid.');
+        abort_unless(config('services.razorpay.key') && config('services.razorpay.secret'), 503, 'Payments are currently unavailable.');
 
-            $order = Order::findOrFail($request->order_id);
-            
+        if ($order->razorpay_order_id) {
+            return response()->json([
+                'success' => true,
+                'razorpay_order_id' => $order->razorpay_order_id,
+                'amount' => $order->total_amount,
+            ]);
+        }
+
+        try {
             $keyId = config('services.razorpay.key');
             $keySecret = config('services.razorpay.secret');
 
             $response = Http::withBasicAuth($keyId, $keySecret)
                 ->post('https://api.razorpay.com/v1/orders', [
-                    'amount' => $order->total_amount * 100, // in paise
+                    'amount' => (int) round($order->total_amount * 100),
                     'currency' => 'INR',
                     'receipt' => 'order_rcptid_' . $order->id,
                     'notes' => [
@@ -38,12 +45,11 @@ class PaymentController extends Controller
             if ($response->failed()) {
                 Log::error('Razorpay order creation failed', [
                     'order_id' => $order->id,
-                    'response' => $response->body()
+                    'status' => $response->status()
                 ]);
                 return response()->json([
                     'success' => false,
                     'message' => 'Failed to create Razorpay order',
-                    'error' => $response->json()
                 ], 500);
             }
 
@@ -61,7 +67,7 @@ class PaymentController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => 'Payment could not be started.',
             ], 500);
         }
     }
@@ -71,14 +77,17 @@ class PaymentController extends Controller
      */
     public function verifyPayment(Request $request)
     {
-        try {
-            $validated = $request->validate([
-                'razorpay_order_id' => 'required|string',
-                'razorpay_payment_id' => 'required|string',
-                'razorpay_signature' => 'required|string',
-                'order_id' => 'required|exists:orders,id'
-            ]);
+        abort_unless(config('services.razorpay.secret'), 503);
+        $validated = $request->validate([
+            'razorpay_order_id' => 'required|string',
+            'razorpay_payment_id' => 'required|string',
+            'razorpay_signature' => 'required|string',
+            'order_id' => 'required|integer',
+        ]);
+        $order = $request->user()->orders()->findOrFail($validated['order_id']);
+        abort_unless($order->razorpay_order_id === $validated['razorpay_order_id'], 422, 'Payment does not match this order.');
 
+        try {
             $orderId = $validated['razorpay_order_id'];
             $paymentId = $validated['razorpay_payment_id'];
             $signature = $validated['razorpay_signature'];
@@ -88,7 +97,7 @@ class PaymentController extends Controller
             $generatedSignature = hash_hmac('sha256', $orderId . '|' . $paymentId, $secret);
 
             // Verify signature
-            if ($generatedSignature !== $signature) {
+            if (!hash_equals($generatedSignature, $signature)) {
                 Log::error('Payment signature verification failed', [
                     'order_id' => $validated['order_id'],
                     'razorpay_order_id' => $orderId,
@@ -99,16 +108,6 @@ class PaymentController extends Controller
                     'success' => false,
                     'message' => 'Payment verification failed'
                 ], 400);
-            }
-
-            // Update order status
-            $order = Order::find($validated['order_id']);
-            
-            if (!$order) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Order not found'
-                ], 404);
             }
 
             $order->update([
@@ -143,7 +142,6 @@ class PaymentController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Payment verification failed',
-                'error' => $e->getMessage()
             ], 500);
         }
     }

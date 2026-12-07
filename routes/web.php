@@ -69,6 +69,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/emails', [\App\Http\Controllers\WebController::class, 'adminEmails'])->name('emails');
         Route::get('/register', [\App\Http\Controllers\WebController::class, 'adminRegister'])->name('register');
         Route::get('/login-history', [\App\Http\Controllers\WebController::class, 'adminLoginHistory'])->name('login-history');
+        Route::view('/banners', 'admin.banners')->name('banners');
+        Route::view('/inventory', 'admin.inventory')->name('inventory');
+        Route::view('/analytics', 'admin.analytics')->name('analytics');
+        Route::view('/activity-logs', 'admin.activity-logs')->name('activity-logs');
+        Route::view('/management', 'admin.management')->name('management');
+        Route::view('/pricing', 'admin.pricing')->name('pricing');
         Route::post('/logout', [\App\Http\Controllers\WebController::class, 'adminLogout'])->name('logout');
     });
 });

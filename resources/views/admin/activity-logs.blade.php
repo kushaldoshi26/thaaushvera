@@ -43,13 +43,19 @@
     </div>
 
     <script>
-        const API_URL = 'http://localhost:8000/api';
-        const token = localStorage.getItem('token');
+        const API_URL = @json(url('/api'));
+        const headers = { 'Accept': 'application/json', 'X-CSRF-TOKEN': @json(csrf_token()) };
+
+        function escapeCell(value) {
+            const cell = document.createElement('span');
+            cell.textContent = value ?? '';
+            return cell.innerHTML;
+        }
 
         async function loadLogs() {
             try {
                 const res = await fetch(`${API_URL}/admin/activity-logs`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
+                    headers: headers
                 });
                 const data = await res.json();
                 const logs = data.logs || [];
@@ -60,15 +66,15 @@
                             ${new Date(log.created_at).toLocaleString()}
                         </td>
                         <td class="px-6 py-4">
-                            <div class="text-sm font-medium">${log.user?.name || 'System'}</div>
-                            <div class="text-xs text-gray-600">${log.user?.email || ''}</div>
+                            <div class="text-sm font-medium">${escapeCell(log.user?.name || 'System')}</div>
+                            <div class="text-xs text-gray-600">${escapeCell(log.user?.email || '')}</div>
                         </td>
                         <td class="px-6 py-4">
                             <span class="px-2 py-1 text-xs rounded ${getActionBadge(log.action)}">
                                 ${formatAction(log.action)}
                             </span>
                         </td>
-                        <td class="px-6 py-4 text-sm">${log.description}</td>
+                        <td class="px-6 py-4 text-sm">${escapeCell(log.description)}</td>
                         <td class="px-6 py-4 text-sm text-gray-600">${log.ip_address || '-'}</td>
                     </tr>
                 `).join('');

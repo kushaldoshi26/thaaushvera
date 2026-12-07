@@ -11,6 +11,7 @@ class AdminMiddleware
     // Routes that require SUPER ADMIN only
     const SUPER_ONLY_ROUTES = [
         'admin/admins',
+        'admin/management',
         'admin/credentials',
         'admin/register',
         'admin/verify-2fa',
