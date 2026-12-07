@@ -4,45 +4,17 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Log;
-use App\Http\Traits\RecordsLoginHistory;
 
 class OAuthController extends Controller
 {
-    use RecordsLoginHistory;
-
-    /**
-     * Handle Google OAuth callback from frontend (token-based)
-     */
-    public function handleGoogleCallback(Request $request)
-    {
-        $request->validate([
-            'token' => 'required|string',
-        ]);
-
-        try {
-            $socialUser = \Laravel\Socialite\Facades\Socialite::driver('google')->userFromToken($request->token);
-        } catch (\Exception $e) {
-            Log::warning('Google OAuth token validation failed.');
-            return response()->json([
-                'success' => false,
-                'message' => 'Invalid or expired Google token'
-            ], 401);
-        }
-
-        return $this->handleSocialUser($socialUser, 'google');
-    }
-
     /**
      * Link an OAuth account to the authenticated user
      */
     public function linkOAuthAccount(Request $request)
     {
         $request->validate([
-            'provider' => 'required|string|in:google,facebook',
+            'provider' => 'required|string|in:facebook',
             'token' => 'required|string',
         ]);
 
@@ -121,80 +93,4 @@ class OAuthController extends Controller
         ]);
     }
 
-    /**
-     * Handle social user — find or create, then return token
-     */
-    private function handleSocialUser($socialUser, $provider)
-    {
-        try {
-            $user = User::where('oauth_provider', $provider)
-                ->where('oauth_id', $socialUser->getId())
-                ->first();
-
-            if ($user?->is_active === false) {
-                return response()->json(['success' => false, 'message' => 'This account is inactive.'], 403);
-            }
-            if (!$user && (!$socialUser->getEmail() || User::where('email', $socialUser->getEmail())->exists())) {
-                return response()->json(['success' => false, 'message' => 'Sign in and link Google to your existing account.'], 409);
-            }
-
-            if ($user) {
-                $user->update([
-                    'oauth_provider' => $provider,
-                    'oauth_id' => $socialUser->getId(),
-                    'last_login_at' => now(),
-                ]);
-            } else {
-                $user = User::create([
-                    'name' => $socialUser->getName(),
-                    'email' => $socialUser->getEmail(),
-                    'password' => Hash::make(Str::random(16)),
-                    'oauth_provider' => $provider,
-                    'oauth_id' => $socialUser->getId(),
-                    'role' => 'user',
-                    'is_active' => true,
-                    'last_login_at' => now(),
-                ]);
-
-                try {
-                    $user->cart()->create();
-                } catch (\Exception $e) {
-                    Log::error('Cart creation failed for OAuth user ' . $user->id . ': ' . $e->getMessage());
-                }
-            }
-
-            // Record login history
-            $this->recordLoginHistory($user->id, $provider);
-
-            $token = $user->createToken('oauth_token')->plainTextToken;
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Login successful',
-                'data' => [
-                    'user' => [
-                        'id' => $user->id,
-                        'name' => $user->name,
-                        'email' => $user->email,
-                        'role' => $user->role,
-                        'phone' => $user->phone,
-                        'dob' => $user->dob,
-                        'gender' => $user->gender,
-                        'city' => $user->city,
-                        'state' => $user->state,
-                        'pincode' => $user->pincode,
-                        'address' => $user->address,
-                    ],
-                    'token' => $token,
-                ]
-            ]);
-
-        } catch (\Exception $e) {
-            Log::error('OAuth user handling failed: ' . $e->getMessage());
-            return response()->json([
-                'success' => false,
-                'message' => 'Authentication failed.'
-            ], 500);
-        }
-    }
 }

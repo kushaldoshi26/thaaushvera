@@ -64,18 +64,6 @@
     visibility: hidden;
 }
 
-.home-banner-slide:nth-child(1) { --home-art: url('../img/banner1.png'); }
-.home-banner-slide:nth-child(2) { --home-art: url('../img/banner2.png'); }
-.home-banner-slide:nth-child(3) { --home-art: url('../img/banner3.png'); }
-
-.home-banner-slide::before {
-    content: '';
-    position: absolute;
-    inset: -2rem;
-    background: var(--home-art) right center / cover no-repeat;
-    filter: blur(28px) brightness(0.53);
-}
-
 .home-banner-slide.active {
     visibility: visible;
 }
@@ -83,14 +71,14 @@
 .home-banner img {
     position: absolute;
     inset-block: 0;
-    right: max(0px, calc((100% - var(--home-rail)) / 3));
+    right: 0;
     display: block;
     width: auto;
     max-width: 100%;
     height: 100%;
     object-fit: contain;
     object-position: right center;
-    mask-image: linear-gradient(90deg, transparent, #000 30% 88%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 30%);
 }
 
 .home-hero .hero-content {

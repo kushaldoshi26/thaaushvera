@@ -19,12 +19,13 @@ class SocialAuthController extends Controller
         $clientId = config('services.google.client_id');
         $clientSecret = config('services.google.client_secret');
 
-        if (!$clientId || !$clientSecret || $clientId === 'your-google-client-id' || $clientSecret === 'your-google-client-secret') {
+        if (!filter_var(config('services.google.owner_email'), FILTER_VALIDATE_EMAIL)
+            || !$clientId || !$clientSecret || $clientId === 'your-google-client-id' || $clientSecret === 'your-google-client-secret') {
             \Illuminate\Support\Facades\Log::error('Google login attempted but credentials are not configured.');
-            return redirect('/profile')->with('error', 'Google login is not configured. Please set your Google OAuth credentials in the .env file.');
+            return redirect('/profile')->with('error', 'Google sign-in is currently unavailable.');
         }
 
-        return Socialite::driver('google')->redirect();
+        return Socialite::driver('google')->with(['prompt' => 'select_account'])->redirect();
     }
 
     public function handleGoogleCallback()
@@ -32,28 +33,21 @@ class SocialAuthController extends Controller
         try {
             $socialUser = Socialite::driver('google')->user();
 
+            $ownerEmail = config('services.google.owner_email');
             $email = $socialUser->getEmail();
-            if (!$email || !filter_var($socialUser->user['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
-                return redirect('/profile')->with('error', 'Google login requires a verified email address.');
+            if (!filter_var($ownerEmail, FILTER_VALIDATE_EMAIL) || !$email
+                || strcasecmp($email, $ownerEmail) !== 0
+                || !filter_var($socialUser->user['email_verified'] ?? false, FILTER_VALIDATE_BOOLEAN)
+                || !$socialUser->getId()) {
+                return redirect('/profile')->with('error', 'Google sign-in is reserved for the main admin.');
             }
 
-            $user = User::where('oauth_provider', 'google')->where('oauth_id', $socialUser->getId())->first();
-            if (!$user && User::where('email', $email)->exists()) {
-                return redirect('/profile')->with('error', 'Sign in to your existing account and link Google in your profile.');
-            }
-            if ($user?->is_active === false) {
-                return redirect('/profile')->with('error', 'This account is inactive.');
-            }
-            if (!$user) {
-                $user = User::create([
-                    'name' => $socialUser->getName() ?: $email,
-                    'email' => $email,
-                    'password' => Hash::make(Str::random(32)),
-                    'oauth_provider' => 'google',
-                    'oauth_id' => $socialUser->getId(),
-                    'role' => 'user',
-                    'is_active' => true,
-                ]);
+            $admins = User::whereRaw('LOWER(email) = ?', [strtolower($ownerEmail)])->limit(2)->get();
+            $user = $admins->count() === 1 ? $admins->first() : null;
+            if (!$user || $user->is_active === false || (!$user->isAdmin() && !$user->isSuperAdmin())
+                || ($user->oauth_provider === 'google' && $user->oauth_id
+                    && (string) $user->oauth_id !== (string) $socialUser->getId())) {
+                return redirect('/profile')->with('error', 'Google sign-in is reserved for the main admin.');
             }
             $user->update(['last_login_at' => now()]);
 
@@ -61,11 +55,7 @@ class SocialAuthController extends Controller
             request()->session()->regenerate();
             $this->recordLoginHistory($user->id, 'google');
             
-            // Redirect admins to admin panel, users to profile
-            if (in_array($user->role, ['admin', 'super_admin'])) {
-                return redirect('/admin');
-            }
-            return redirect('/profile');
+            return redirect()->route('admin.dashboard');
 
         } catch (\Exception $e) {
             return redirect('/profile')->with('error', 'Google login failed. Please try again.');

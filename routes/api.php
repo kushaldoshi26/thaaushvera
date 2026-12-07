@@ -35,7 +35,6 @@ Route::middleware(['web', 'auth:sanctum,web', 'admin'])->group(function () {
 });
 
 // OAuth routes (public)
-Route::post('/oauth/callback', [OAuthController::class, 'handleGoogleCallback']);
 
 // OTP routes (public)
 Route::post('/otp/generate', [OTPController::class, 'generateOTP']);

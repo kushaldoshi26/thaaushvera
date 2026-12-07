@@ -9,18 +9,31 @@ ENV_FILE="/var/www/html/.env"
 
 # --- Determine database connection dynamically ---
 RESOLVED_DB_CONNECTION=${DB_CONNECTION:-pgsql}
+DATABASE_URL=${DATABASE_URL:-${DB_URL:-}}
 if [ "$RESOLVED_DB_CONNECTION" = "pgsql" ] && [ -z "$DATABASE_URL" ]; then
-    echo "DATABASE_URL is not set but pgsql connection was requested. Falling back to SQLite connection..."
-    RESOLVED_DB_CONNECTION="sqlite"
+    echo "DATABASE_URL is required. Reconnect the existing PostgreSQL database before starting." >&2
+    exit 1
 fi
 
 if [ "$RESOLVED_DB_CONNECTION" = "sqlite" ]; then
-    echo "Setting up SQLite database file..."
-    mkdir -p /var/www/html/database
-    touch /var/www/html/database/database.sqlite
-    DB_DATABASE_LINE="DB_DATABASE=/var/www/html/database/database.sqlite"
+    SQLITE_DATABASE=${DB_DATABASE:-/var/www/html/database/database.sqlite}
+    if [ "${APP_ENV:-production}" = "production" ]; then
+        if [ -z "$DB_DATABASE" ] || [ ! -s "$SQLITE_DATABASE" ]; then
+            echo "Production SQLite requires DB_DATABASE pointing to the existing file on persistent storage." >&2
+            exit 1
+        fi
+    else
+        mkdir -p "$(dirname "$SQLITE_DATABASE")"
+        touch "$SQLITE_DATABASE"
+    fi
+    DB_DATABASE_LINE="DB_DATABASE=$SQLITE_DATABASE"
 else
     DB_DATABASE_LINE=""
+fi
+
+if [ "${APP_ENV:-production}" = "production" ] && [ -z "$APP_KEY" ]; then
+    echo "Production requires the existing APP_KEY." >&2
+    exit 1
 fi
 
 echo "Creating .env file from environment variables..."
@@ -48,6 +61,7 @@ QUEUE_CONNECTION=sync
 # Social Login Support
 GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID:-}
 GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+GOOGLE_OWNER_EMAIL=${GOOGLE_OWNER_EMAIL:-}
 GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-https://thaaaaaaushvera.onrender.com/auth/google/callback}
 FACEBOOK_CLIENT_ID=${FACEBOOK_CLIENT_ID:-}
 FACEBOOK_CLIENT_SECRET=${FACEBOOK_CLIENT_SECRET:-}
@@ -78,7 +92,7 @@ EOF
 echo ".env file created."
 
 # ─── Generate APP_KEY if not set ─────────────────────────────────────────────
-if ! grep -q "APP_KEY=base64:" "$ENV_FILE" || [ -z "$APP_KEY" ]; then
+if [ -z "$APP_KEY" ]; then
     echo "Generating or fixing APP_KEY..."
     php artisan key:generate --force
 fi
@@ -96,21 +110,21 @@ chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/p
 chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache /var/www/html/public/assets 2>/dev/null || true
 
 if [ "$RESOLVED_DB_CONNECTION" = "sqlite" ]; then
-    chmod -R 775 /var/www/html/database
-    chown -R www-data:www-data /var/www/html/database 2>/dev/null || true
+    if [ "${APP_ENV:-production}" != "production" ]; then
+        chown www-data:www-data "$(dirname "$SQLITE_DATABASE")"
+    fi
+    chown www-data:www-data "$SQLITE_DATABASE"
+    chmod u+rw "$SQLITE_DATABASE"
+    if ! runuser -u www-data -- test -w "$(dirname "$SQLITE_DATABASE")"; then
+        echo "The existing SQLite directory must be writable by the application user." >&2
+        exit 1
+    fi
 fi
 
 # ─── Run migrations ──────────────────────────────────────────────────────────
 echo "Running migrations..."
-php artisan migrate --force --no-interaction 2>&1 || echo "Migration note: may already be up to date"
-
-# ─── Seed super admin ─────────────────────────────────────────────────────────
-echo "Seeding super admin..."
-php artisan db:seed --class=SuperAdminSeeder --force 2>&1 || echo "Seeder note: super admin already exists"
-
-# ─── Seed sample products ─────────────────────────────────────────────────
-echo "Seeding sample products..."
-php artisan db:seed --class=ProductSeeder --force 2>&1 || echo "Seeder note: products may already exist"
+php artisan config:clear
+php artisan migrate --force --no-interaction
 
 # ─── Cache for performance ───────────────────────────────────────────────────
 echo "Clearing old caches..."
