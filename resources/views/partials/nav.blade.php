@@ -23,7 +23,7 @@
                 <li><a href="{{ route('contact') }}" class="{{ request()->routeIs('contact') ? 'active' : '' }}">CONTACT</a></li>
             </ul>
             <!-- Cart Icon -->
-            <a href="{{ route('cart') }}" class="cart-icon">
+            <a href="{{ route('cart') }}" class="cart-icon" aria-label="Cart">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="9" cy="21" r="1"/>
                     <circle cx="20" cy="21" r="1"/>
@@ -32,24 +32,24 @@
                 <span class="cart-count" id="cartBadge" style="display:none;">0</span>
             </a>
             <!-- Profile Icon -->
-            <a href="{{ route('profile') }}" class="nav-icon" id="profileIcon">
+            <a href="{{ route(auth()->user()?->is_active !== false && in_array(auth()->user()?->role, ['admin', 'super_admin'], true) ? 'admin.dashboard' : 'profile') }}" class="nav-icon" id="profileIcon" aria-label="Account">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="12" cy="8" r="4"/>
                     <path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/>
                 </svg>
             </a>
             <!-- Mobile burger (inside nav-right so it stays on the right) -->
-            <button class="nav-burger" id="navBurger" aria-label="Open Menu">
+            <button class="nav-burger" id="navBurger" type="button" aria-label="Open Menu" aria-expanded="false" aria-controls="navDrawer">
                 <span></span><span></span><span></span>
             </button>
         </div>
     </div>
 
     <!-- Mobile Drawer -->
-    <div class="nav-drawer" id="navDrawer">
+    <div class="nav-drawer" id="navDrawer" inert>
         <div class="nav-drawer-header">
             <span>AUSHVERA</span>
-            <button class="nav-drawer-close" id="navClose" aria-label="Close Menu">
+            <button class="nav-drawer-close" id="navClose" type="button" aria-label="Close Menu">
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </button>
         </div>
@@ -75,12 +75,37 @@
     const overlay = document.getElementById('navOverlay');
     const nav = document.getElementById('siteNav');
 
-    function openDrawer() { drawer.classList.add('open'); overlay.classList.add('show'); document.body.style.overflow='hidden'; }
-    function closeDrawer() { drawer.classList.remove('open'); overlay.classList.remove('show'); document.body.style.overflow=''; }
+    const mobile = window.matchMedia('(max-width: 900px)');
 
-    if (burger) burger.addEventListener('click', openDrawer);
-    if (close) close.addEventListener('click', closeDrawer);
-    if (overlay) overlay.addEventListener('click', closeDrawer);
+    function openDrawer() {
+        drawer.inert = false;
+        drawer.classList.add('open');
+        overlay.classList.add('show');
+        burger.setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        close.focus();
+    }
+
+    function closeDrawer() {
+        if (!drawer.classList.contains('open')) return;
+
+        burger.setAttribute('aria-expanded', 'false');
+        (mobile.matches ? burger : nav.querySelector('.nav-center')).focus();
+        drawer.inert = true;
+        drawer.classList.remove('open');
+        overlay.classList.remove('show');
+        document.body.style.overflow = '';
+    }
+
+    burger.addEventListener('click', openDrawer);
+    close.addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+    mobile.addEventListener('change', event => {
+        if (!event.matches) closeDrawer();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') closeDrawer();
+    });
 
     // Scroll effect
     window.addEventListener('scroll', function() {
@@ -96,30 +121,5 @@
     updateCartBadge();
     window.addEventListener('cart-updated', updateCartBadge);
 
-    function setupAdminLinks() {
-        let isAdmin = false;
-        const role = localStorage.getItem('admin_role');
-        if (role === 'admin' || role === 'super_admin') {
-            isAdmin = true;
-        } else {
-            const userStr = localStorage.getItem('currentUser');
-            if(userStr) {
-                try {
-                    const user = JSON.parse(userStr);
-                    if (user.role === 'admin' || user.role === 'super_admin') {
-                        isAdmin = true;
-                    }
-                } catch(e) {}
-            }
-        }
-
-        if (isAdmin) {
-            const profileIcon = document.getElementById('profileIcon');
-            if (profileIcon) {
-                profileIcon.href = '/admin/dashboard';
-            }
-        }
-    }
-    setupAdminLinks();
 })();
 </script>

@@ -4,18 +4,15 @@
 @section('description', 'Explore our full collection of premium Ayurvedic wellness products.')
 
 @section('content')
-<section style="padding: 150px 3rem 100px; background: var(--cream); min-height: 100vh;">
+<section class="catalog-section">
     <div class="container">
-        <h1 style="text-align: center; font-size: 48px; margin-bottom: 60px; color: var(--navy-deep); font-family: 'Playfair Display', serif;">Our Products</h1>
+        <h1 class="catalog-title">Our Products</h1>
 
         {{-- Grid --}}
         @if($products && $products->count() > 0)
-        <div class="products-grid" id="productsGrid" style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 60px;">
+        <div class="products-grid" id="productsGrid">
             @foreach($products as $product)
-            <div class="product-card" style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.3s;"
-                 onmouseover="this.style.transform='translateY(-5px)'"
-                 onmouseout="this.style.transform='translateY(0)'"
-                 onclick="window.location.href='{{ route('product') }}?id={{ $product->id }}'"
+            <a class="product-card" href="{{ route('product', ['id' => $product->id]) }}"
                  data-cat="{{ $product->category_id ?? 'none' }}"
                  data-price="{{ $product->price }}"
                  data-name="{{ strtolower($product->name) }}">
@@ -46,7 +43,7 @@
                         </div>
                     </div>
                 </div>
-            </div>
+            </a>
             @endforeach
         </div>
         <div class="no-results" id="noResults" style="display:none;">
@@ -62,8 +59,8 @@
 
         {{-- Pagination --}}
         @if($products && $products->hasPages())
-        <div class="pagination-container" style="display: flex; justify-content: center; margin-top: 60px; margin-bottom: 40px;">
-            {{ $products->links() }}
+        <div class="pagination-container">
+            {{ $products->withQueryString()->links('pagination::simple-default') }}
         </div>
         @endif
 

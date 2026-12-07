@@ -689,13 +689,6 @@
         const validUser = localStorage.getItem('currentUser');
         
         if (validToken && validUser) {
-            try {
-                const u = JSON.parse(validUser);
-                if (u.role === 'admin' || u.role === 'super_admin' || u.role === 'manager') {
-                    window.location.href = '/admin';
-                    return; // Stop execution
-                }
-            } catch(e) {}
             if (authText) authText.textContent = 'Logout';
         } else {
             if (authText) authText.textContent = 'Login';
@@ -708,8 +701,18 @@
         
         if (token) {
             try {
-                await api.logout();
-            } catch (error) {}
+                if (@json(Auth::check())) {
+                    const response = await fetch(@json(route('logout')), {
+                        method: 'POST',
+                        headers: { 'X-CSRF-TOKEN': @json(csrf_token()), 'Accept': 'application/json' },
+                    });
+                    if (!response.ok) throw new Error('Session logout failed');
+                }
+                if (token !== 'session_auth') await api.logout();
+            } catch (error) {
+                alert('Could not log out. Please try again.');
+                return;
+            }
             localStorage.removeItem('auth_token');
             localStorage.removeItem('currentUser');
             localStorage.removeItem('token');

@@ -205,7 +205,7 @@
 
 @section('content')
     <div class="rit-body-bg"></div>
-    <main class="rit-main-content">
+    <div class="rit-main-content">
         <section class="rit-hero">
             <h1>THE RITUAL</h1>
             <p class="rit-tagline">Not a Routine. A Return.</p>
@@ -313,5 +313,5 @@
             <p>This is not a trend. This is a practice. And practice, over time, becomes transformation.</p>
             <div class="rit-final-divider"></div>
         </section>
-    </main>
+    </div>
 @endsection

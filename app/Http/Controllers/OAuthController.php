@@ -26,7 +26,7 @@ class OAuthController extends Controller
         try {
             $socialUser = \Laravel\Socialite\Facades\Socialite::driver('google')->userFromToken($request->token);
         } catch (\Exception $e) {
-            Log::error('Google OAuth token validation failed: ' . $e->getMessage());
+            Log::warning('Google OAuth token validation failed.');
             return response()->json([
                 'success' => false,
                 'message' => 'Invalid or expired Google token'
@@ -49,7 +49,7 @@ class OAuthController extends Controller
         try {
             $socialUser = \Laravel\Socialite\Facades\Socialite::driver($request->provider)->userFromToken($request->token);
         } catch (\Exception $e) {
-            Log::error('OAuth link failed: ' . $e->getMessage());
+            Log::warning('OAuth link token validation failed.');
             return response()->json([
                 'success' => false,
                 'message' => 'Failed to verify social token'
@@ -57,6 +57,14 @@ class OAuthController extends Controller
         }
 
         $user = $request->user();
+        if ($user->is_active === false || !$socialUser->getId()
+            || strcasecmp($user->email, (string) $socialUser->getEmail()) !== 0) {
+            return response()->json(['success' => false, 'message' => 'Use the same email as your active account.'], 403);
+        }
+        if (User::where('oauth_provider', $request->provider)->where('oauth_id', $socialUser->getId())
+            ->whereKeyNot($user->getKey())->exists()) {
+            return response()->json(['success' => false, 'message' => 'This social account is already linked.'], 409);
+        }
         $user->update([
             'oauth_provider' => $request->provider,
             'oauth_id' => $socialUser->getId(),
@@ -121,8 +129,14 @@ class OAuthController extends Controller
         try {
             $user = User::where('oauth_provider', $provider)
                 ->where('oauth_id', $socialUser->getId())
-                ->orWhere('email', $socialUser->getEmail())
                 ->first();
+
+            if ($user?->is_active === false) {
+                return response()->json(['success' => false, 'message' => 'This account is inactive.'], 403);
+            }
+            if (!$user && (!$socialUser->getEmail() || User::where('email', $socialUser->getEmail())->exists())) {
+                return response()->json(['success' => false, 'message' => 'Sign in and link Google to your existing account.'], 409);
+            }
 
             if ($user) {
                 $user->update([
@@ -179,7 +193,7 @@ class OAuthController extends Controller
             Log::error('OAuth user handling failed: ' . $e->getMessage());
             return response()->json([
                 'success' => false,
-                'message' => 'Authentication failed: ' . $e->getMessage()
+                'message' => 'Authentication failed.'
             ], 500);
         }
     }

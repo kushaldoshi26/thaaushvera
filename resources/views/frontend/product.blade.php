@@ -4,15 +4,14 @@
 @section('description', isset($product) ? Str::limit($product->description, 150) : 'Premium Ayurvedic wellness product.')
 
 @push('styles')
-<link rel="stylesheet" href="{{ asset('styles.css') }}">
 <style>
 /* Scoped inline fixes for legacy product CSS */
 .product-hero { padding-top: 150px; background-color: var(--cream); }
-.product-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; padding: 0 3rem; }
+.product-container { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.25rem, 4vw, 3.75rem); padding-inline: clamp(1rem, 4vw, 3rem); }
 .product-gallery { position: sticky; top: 100px; }
 .main-product-image { border-radius: 12px; overflow: hidden; background: white; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
-.main-product-image img { width: 100%; height: 500px; object-fit: contain; }
-.thumbnail-gallery { display: flex; gap: 15px; }
+.main-product-image img { width: 100%; height: clamp(16rem, 42vw, 31.25rem); object-fit: contain; }
+.thumbnail-gallery { display: flex; flex-wrap: wrap; gap: 15px; }
 .thumbnail { width: 80px; height: 80px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; object-fit: contain; background: white; }
 .thumbnail.active { border-color: var(--gold); }
 .product-title { font-family: 'Playfair Display', serif; font-size: 42px; color: var(--navy-deep); margin-bottom: 10px; }
@@ -52,6 +51,13 @@
 .delivery-item:last-child { margin-bottom: 0; }
 .trust-signals { display: flex; flex-wrap: wrap; gap: 15px; }
 .trust-item { font-size: 13px; color: #666; display: flex; align-items: center; gap: 5px; }
+@media (max-width: 768px) {
+    .product-hero { padding-top: 90px; }
+    .product-gallery { position: static; }
+    .product-title { font-size: clamp(1.75rem, 6vw, 2.625rem); }
+    .product-rating, .price-section, .delivery-frequency, .bundle-offers { flex-wrap: wrap; }
+    .delivery-frequency select { max-width: 100%; }
+}
 </style>
 @endpush
 

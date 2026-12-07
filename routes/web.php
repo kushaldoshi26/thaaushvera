@@ -38,10 +38,11 @@ Route::get('/register', function() {
     return redirect(url('/profile?intent=register'));
 })->name('register');
 
+Route::post('/logout', [WebController::class, 'logout'])->name('logout');
+
 // Social Auth
 Route::get('/auth/google', [\App\Http\Controllers\SocialAuthController::class, 'redirectToGoogle'])->name('auth.google');
 Route::get('/auth/google/callback', [\App\Http\Controllers\SocialAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
-Route::get('/auth/google/debug', [\App\Http\Controllers\SocialAuthController::class, 'debugGoogleAuth']);
 Route::get('/auth/facebook', [\App\Http\Controllers\SocialAuthController::class, 'redirectToFacebook'])->name('auth.facebook');
 Route::get('/auth/facebook/callback', [\App\Http\Controllers\SocialAuthController::class, 'handleFacebookCallback'])->name('auth.facebook.callback');
 

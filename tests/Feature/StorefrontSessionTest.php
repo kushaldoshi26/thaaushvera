@@ -1,0 +1,25 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Tests\TestCase;
+
+class StorefrontSessionTest extends TestCase
+{
+    public function test_logout_clears_the_storefront_session(): void
+    {
+        $this->actingAs(new User(['role' => 'user']))
+            ->withSession(['admin_token' => 'synthetic-session-marker'])
+            ->postJson(route('logout'))
+            ->assertNoContent()
+            ->assertSessionMissing('admin_token');
+
+        $this->assertGuest();
+    }
+
+    public function test_public_oauth_diagnostic_route_is_removed(): void
+    {
+        $this->get('/auth/google/debug')->assertNotFound();
+    }
+}

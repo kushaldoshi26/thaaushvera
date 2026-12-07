@@ -343,7 +343,7 @@
 @endpush
 
 @section('content')
-<main>
+<div>
     <section class="about-hero">
         <div class="hero-banner">
             <div class="hero-content-about">
@@ -456,5 +456,5 @@
             </div>
         </div>
     </section>
-</main>
+</div>
 @endsection

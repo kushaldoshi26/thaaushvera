@@ -121,11 +121,11 @@ class WebController extends Controller
 
     public function profile()
     {
-        try {
-            $user = auth()->user();
-        } catch (\Exception $e) {
-            $user = null;
+        $user = auth()->user();
+        if ($user && $user->is_active !== false && ($user->isAdmin() || $user->isSuperAdmin())) {
+            return redirect()->route('admin.dashboard');
         }
+
         return view('frontend.profile', ['user' => $user]);
     }
 
@@ -197,10 +197,20 @@ class WebController extends Controller
         return view('admin.login-history');
     }
 
+    public function logout()
+    {
+        \Illuminate\Support\Facades\Auth::logout();
+        session()->invalidate();
+        session()->regenerateToken();
+
+        return response()->noContent();
+    }
+
     public function adminLogout()
     {
-        session()->forget('admin_token');
         \Illuminate\Support\Facades\Auth::logout();
+        session()->invalidate();
+        session()->regenerateToken();
         return redirect(url('/profile?intent=admin-login'))->with('success', 'You have been logged out.');
     }
 }

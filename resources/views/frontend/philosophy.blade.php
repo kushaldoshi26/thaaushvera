@@ -210,7 +210,7 @@
 @endpush
 
 @section('content')
-    <main>
+    <div>
         <section class="philosophy-hero">
             <div class="small-title">
             <p>THE</p>
@@ -297,7 +297,7 @@
             <p>We are building more than formulations. We are <em>building a legacy</em></p>
             <p>rooted in patience and guided by principle.</p>
         </section>
-    </main>
+    </div>
 @endsection
 
 @push('scripts')
