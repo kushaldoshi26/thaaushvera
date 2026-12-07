@@ -1,6 +1,6 @@
 .storefront-home {
-    --home-gutter: clamp(1rem, 4vw, 3rem);
-    --home-rail: 82rem;
+    --home-gutter: clamp(1rem, 4vw, 6rem);
+    --home-rail: 108rem;
     --home-section-space: clamp(3.25rem, 7vw, 6.5rem);
     overflow-x: clip;
 }
@@ -26,26 +26,33 @@
 }
 
 .home-hero {
+    position: relative;
+    isolation: isolate;
     background: var(--navy-deep);
     color: var(--cream);
 }
 
 .home-hero-inner {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     align-items: center;
-    gap: clamp(1rem, 3vw, 3rem);
+    min-height: max(25rem, 47vw);
     max-width: var(--home-rail);
     margin-inline: auto;
-    padding: clamp(1.25rem, 3vw, 3rem) var(--home-gutter);
+    padding: clamp(2rem, 5vw, 5rem) var(--home-gutter);
 }
 
 .home-banner {
-    grid-column: 2;
-    grid-row: 1;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     display: grid;
-    aspect-ratio: 3 / 2;
-    min-width: 0;
+}
+
+.home-banner::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(11, 28, 45, 0.94), rgba(11, 28, 45, 0.65) 39%, transparent 74%);
 }
 
 .home-banner-slide {
@@ -63,13 +70,13 @@
     display: block;
     width: 100%;
     height: 100%;
-    object-fit: contain;
+    object-fit: cover;
+    object-position: center 72%;
 }
 
 .home-hero .hero-content {
-    grid-column: 1;
-    grid-row: 1;
     min-width: 0;
+    max-width: 52%;
     margin: 0;
 }
 
@@ -155,20 +162,29 @@
 
 @media (max-width: 700px) {
     .home-hero-inner {
-        grid-template-columns: minmax(0, 1fr);
+        min-height: clamp(24rem, 93vw, 36rem);
     }
 
-    .home-banner {
-        grid-column: 1;
+    .home-banner img {
+        object-position: 77% center;
+    }
+
+    .home-banner::after {
+        background: linear-gradient(90deg, rgba(11, 28, 45, 0.96), rgba(11, 28, 45, 0.66) 46%, transparent 86%);
     }
 
     .home-hero .hero-content {
-        grid-row: 2;
-        padding-bottom: 0.75rem;
+        max-width: 61%;
+    }
+
+    .home-hero .hero-text,
+    .home-hero h1 {
+        text-align: left !important;
+        overflow-wrap: anywhere;
     }
 
     .home-hero .hero-text p {
-        margin-inline: auto;
+        margin-inline: 0;
     }
 
     .storefront-home .purity-grid {
