@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
     @stack('styles')
 </head>
-<body>
+<body class="@yield('body-class')">
     @include('partials.nav')
     <main id="main-content">
         @yield('content')

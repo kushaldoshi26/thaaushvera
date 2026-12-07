@@ -2,20 +2,26 @@
 
 @section('title', 'AUSHVERA — Wellness, Refined by Nature')
 @section('description', 'Premium Ayurvedic wellness products rooted in ancient botanical wisdom, crafted for modern living.')
+@section('body-class', 'storefront-home')
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/home.css') }}">
+@endpush
 
 @section('content')
 
 {{-- Hero Banner Slider --}}
-<section class="hero">
-    <div class="banner-slider">
-        <div class="banner-slide active">
-            <img src="{{ asset('assets/img/banner1.png') }}" alt="Aushvera Banner 1">
+<section class="home-hero">
+    <div class="home-hero-inner">
+    <div class="home-banner" aria-hidden="true">
+        <div class="home-banner-slide active">
+            <img src="{{ asset('assets/img/banner1.png') }}" alt="" fetchpriority="high">
         </div>
-        <div class="banner-slide">
-            <img src="{{ asset('assets/img/banner2.png') }}" alt="Aushvera Banner 2">
+        <div class="home-banner-slide">
+            <img src="{{ asset('assets/img/banner2.png') }}" alt="">
         </div>
-        <div class="banner-slide">
-            <img src="{{ asset('assets/img/banner3.png') }}" alt="Aushvera Banner 3">
+        <div class="home-banner-slide">
+            <img src="{{ asset('assets/img/banner3.png') }}" alt="">
         </div>
     </div>
     <div class="hero-content">
@@ -24,11 +30,11 @@
                 <div class="ornamental-divider">
                     <img src="{{ asset('assets/img/pattern.png') }}" alt="">
                 </div>
-                <h1>Discover The<br><span class="hero-accent">Healing Wisdom</span><br>of Ayurveda</h1>
+                <h1>Discover The <span class="home-hero-accent">Healing Wisdom</span> of Ayurveda</h1>
                 <div class="ornamental-divider">
                     <img src="{{ asset('assets/img/pattern.png') }}" alt="" style="transform: scaleY(-1);">
                 </div>
-                <a href="{{ route('products') }}" class="cta-primary" style="margin-top: 2rem;">SHOP NOW</a>
+                <a href="{{ route('products') }}" class="cta-primary">SHOP NOW</a>
             </div>
         </div>
         <div class="hero-slide-content">
@@ -36,20 +42,21 @@
                 <div class="ornamental-divider">
                     <img src="{{ asset('assets/img/pattern.png') }}" alt="">
                 </div>
-                <h1>Embrace<br><span class="hero-accent">Ancient Rituals</span><br>for Modern Life</h1>
+                <h1>Embrace <span class="home-hero-accent">Ancient Rituals</span> for Modern Life</h1>
                 <div class="ornamental-divider">
                     <img src="{{ asset('assets/img/pattern.png') }}" alt="" style="transform: scaleY(-1);">
                 </div>
-                <a href="{{ route('ritual') }}" class="cta-primary" style="margin-top: 2rem;">EXPLORE RITUALS</a>
+                <a href="{{ route('ritual') }}" class="cta-primary">EXPLORE RITUALS</a>
             </div>
         </div>
         <div class="hero-slide-content">
             <div class="hero-text">
-                <h1 style="font-family: 'Cinzel', serif; color: var(--cream); letter-spacing: 0.05em; line-height: 1.1; margin-bottom: 32px;">Wellness,<br>Refined by Nature.</h1>
-                <p style="font-size: 16px; color: rgba(247, 244, 238, 0.75); font-weight: 300; line-height: 1.7; max-width: 550px; margin-bottom: 48px;">Rooted in ancient botanical wisdom, crafted for the modern world.</p>
+                <h1>Wellness,<br>Refined by Nature.</h1>
+                <p>Rooted in ancient botanical wisdom, crafted for the modern world.</p>
                 <a href="{{ route('ritual') }}" class="cta-primary">Explore the Ritual</a>
             </div>
         </div>
+    </div>
     </div>
 </section>
 
@@ -97,13 +104,13 @@
     </div>
 </section>
 
-<section class="purity-section fade-in" style="padding: 6rem 3rem; background: var(--cream); text-align: center;">
+<section class="purity-section fade-in">
     <div class="container-narrow" style="max-width: 1000px; margin: 0 auto;">
         <h2 style="font-family: 'Cinzel', serif; font-size: 32px; color: var(--navy-deep); margin-bottom: 24px;">Purity & Sourcing</h2>
         <div class="divider-gold" style="width: 60px; height: 2px; background: var(--gold); margin: 0 auto 32px;"></div>
         <p class="section-intro" style="font-size: 16px; color: var(--charcoal); margin-bottom: 48px;">Every ingredient is traced, tested, and transparently sourced from ethical partners who share our commitment to botanical integrity.</p>
         
-        <div class="purity-grid" style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 4rem; text-align: left;">
+        <div class="purity-grid">
             <div class="purity-item">
                 <h3 style="font-family: 'Playfair Display', serif; font-size: 20px; color: var(--gold); margin-bottom: 12px; font-style: italic;">Water-Based Extraction</h3>
                 <p style="font-size: 15px; color: var(--charcoal);">No harsh chemicals. Only pure water extraction to preserve the natural essence of each botanical.</p>
@@ -124,14 +131,14 @@
     </div>
 </section>
 
-<section class="product-carousel-section fade-in" style="padding: 8rem 3rem; background: var(--beige);">
+<section class="product-carousel-section fade-in">
     <h2 style="font-family: 'Cinzel', serif; font-size: 36px; color: var(--navy-deep); text-align: center; margin-bottom: 48px;">Our Wellness Collection</h2>
     
     @if($products && $products->count() > 0)
     <div class="products-grid" style="max-width: 1200px; margin: 0 auto;">
         @foreach($products->take(4) as $product)
         <a href="{{ route('product') }}?id={{ $product->id }}" class="product-card" style="text-decoration: none; color: inherit; text-align: center; display: block;">
-            <div class="product-image" style="background: white; padding: 20px; height: 350px; display: flex; align-items: center; justify-content: center; margin-bottom: 20px;">
+            <div class="product-image">
                 <img src="{{ $product->image ?? asset('assets/img/product.jpeg') }}" 
                      alt="{{ $product->name }}"
                      onerror="this.src='{{ asset('assets/img/product.jpeg') }}'"
@@ -202,7 +209,7 @@
 <script>
 // Banner slider
 let currentSlide = 0;
-const slides = document.querySelectorAll('.banner-slide');
+const slides = document.querySelectorAll('.home-banner-slide');
 const textSlides = document.querySelectorAll('.hero-slide-content');
 
 function nextSlide() {
@@ -213,8 +220,11 @@ function nextSlide() {
     if (textSlides[currentSlide]) textSlides[currentSlide].classList.add('active');
 }
 
-if (slides.length > 1) {
-    setInterval(nextSlide, 5000);
+if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const hero = document.querySelector('.home-hero');
+    setInterval(() => {
+        if (!hero.matches(':focus-within, :hover') && !document.hidden) nextSlide();
+    }, 5000);
 }
 
 // Scroll animations
