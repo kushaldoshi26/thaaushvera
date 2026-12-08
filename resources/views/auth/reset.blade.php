@@ -1,17 +1,15 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 @section('title', 'Reset password — AUSHVERA')
+@section('heading', 'Reset Password')
+@section('sub', 'Enter the code from your email')
 @section('content')
-<div class="auth panel">
-    <h1 class="center">Reset password</h1>
-    <div class="center"><div class="rule"></div></div>
-    @include('partials.errors')
-    <form method="post" action="{{ route('password.update') }}">
-        @csrf
-        <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="{{ old('email', $email) }}" required></div>
-        <div class="field"><label for="code">6-digit code</label><input id="code" name="code" inputmode="numeric" maxlength="6" required></div>
-        <div class="field"><label for="password">New password</label><input id="password" type="password" name="password" minlength="8" required></div>
-        <div class="field"><label for="password_confirmation">Repeat new password</label><input id="password_confirmation" type="password" name="password_confirmation" required></div>
-        <button class="btn btn-block" type="submit">Change password</button>
-    </form>
-</div>
+<form method="post" action="{{ route('password.update') }}">
+    @csrf
+    <input type="email" name="email" value="{{ old('email', $email) }}" placeholder="Email Address" aria-label="Email address" required>
+    <input name="code" inputmode="numeric" maxlength="6" placeholder="6-digit Code" aria-label="6-digit code" required>
+    <input type="password" name="password" placeholder="New Password" aria-label="New password" minlength="8" required>
+    <input type="password" name="password_confirmation" placeholder="Confirm New Password" aria-label="Confirm new password" required>
+    <button class="auth-btn" type="submit">Change Password</button>
+</form>
+<p class="auth-foot"><a class="strong" href="{{ route('login') }}">Back to Sign In</a></p>
 @endsection

@@ -1,18 +1,16 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 @section('title', 'Sign in — AUSHVERA')
+@section('heading', 'Welcome Back')
+@section('sub', 'Sign in to your Aushvera account')
+@section('note', 'Works for both Admin & User accounts')
 @section('content')
-<div class="auth panel">
-    <h1 class="center">Sign in</h1>
-    <div class="center"><div class="rule"></div></div>
-    @include('partials.errors')
-    <form method="post" action="{{ route('login') }}">
-        @csrf
-        <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="{{ old('email') }}" autocomplete="email" required></div>
-        <div class="field"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
-        <div class="field"><label class="check"><input type="checkbox" name="remember" value="1"> Keep me signed in</label></div>
-        <button class="btn btn-block" type="submit">Sign in</button>
-    </form>
-    @include('partials.social-login')
-    <p class="center small" style="margin-top:18px"><a href="{{ route('password.request') }}">Forgot password?</a><br>New here? <a href="{{ route('register') }}">Create an account</a></p>
-</div>
+<form method="post" action="{{ route('login') }}">
+    @csrf
+    <input type="email" name="email" value="{{ old('email') }}" placeholder="Email Address" aria-label="Email address" autocomplete="email" required>
+    <input type="password" name="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+    <button class="auth-btn" type="submit">Sign In</button>
+</form>
+@include('partials.social-login')
+<p class="auth-foot"><a href="{{ route('password.request') }}">Forgot Password?</a></p>
+<p class="auth-foot">Don't have an account? <a class="strong" href="{{ route('register') }}">Sign Up</a></p>
 @endsection

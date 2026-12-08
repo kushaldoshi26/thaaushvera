@@ -75,7 +75,7 @@ class SocialAuthController extends Controller
             if (in_array($user->role, ['admin', 'super_admin'])) {
                 return redirect()->route('admin.dashboard');
             }
-            return redirect()->route('login');
+            return redirect()->intended(route('account'));
 
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Google callback error: ' . $e->getMessage(), [
@@ -135,7 +135,7 @@ class SocialAuthController extends Controller
 
             Auth::login($user);
             $this->recordLoginHistory($user->id, 'facebook');
-            return redirect()->route('login'); // Changed to dashboard if needed
+            return redirect()->intended(in_array($user->role, ['admin', 'super_admin']) ? route('admin.dashboard') : route('account'));
 
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Facebook callback error: ' . $e->getMessage());

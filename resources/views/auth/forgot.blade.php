@@ -1,15 +1,12 @@
-@extends('layouts.app')
+@extends('layouts.auth')
 @section('title', 'Forgot password — AUSHVERA')
+@section('heading', 'Forgot Password')
+@section('sub', 'We will email you a 6-digit code')
 @section('content')
-<div class="auth panel">
-    <h1 class="center">Forgot password</h1>
-    <div class="center"><div class="rule"></div></div>
-    @include('partials.errors')
-    <p class="small muted center">We will email you a 6-digit code.</p>
-    <form method="post" action="{{ route('password.email') }}">
-        @csrf
-        <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" value="{{ old('email') }}" required></div>
-        <button class="btn btn-block" type="submit">Send code</button>
-    </form>
-</div>
+<form method="post" action="{{ route('password.email') }}">
+    @csrf
+    <input type="email" name="email" value="{{ old('email') }}" placeholder="Email Address" aria-label="Email address" required>
+    <button class="auth-btn" type="submit">Send Code</button>
+</form>
+<p class="auth-foot"><a class="strong" href="{{ route('login') }}">Back to Sign In</a></p>
 @endsection

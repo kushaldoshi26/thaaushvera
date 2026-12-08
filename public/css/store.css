@@ -111,7 +111,6 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .field{margin-bottom:16px}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .check{display:flex;gap:10px;align-items:center;font-weight:400;font-size:.9rem}
-.auth{width:min(440px,100% - 40px);margin:60px auto}
 .filters{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin:28px 0 36px}
 .filters input[type=search]:not([type=checkbox]):not([type=radio]),.filters select{width:auto;min-width:220px}
 .alert{border-radius:6px;padding:12px 16px;margin:16px auto;font-size:.92rem;background:#e9f4ea;border:1px solid #bcdcc0;color:#215c2b}
@@ -150,6 +149,31 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-of
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,160%);background:var(--navy);color:#fff;padding:12px 20px;border-radius:30px;z-index:40;transition:transform .25s;white-space:nowrap;font-size:.9rem;visibility:hidden}
 .toast.show{transform:translate(-50%,0);visibility:visible}
 .toast a{color:var(--gold-light);margin-left:12px}
+
+/* sign in / sign up card */
+body.auth-page{background:#233041;align-items:center;justify-content:center;padding:24px 16px}
+.auth-card{flex:0 0 auto;position:relative;width:min(800px,100%);background:#fff;border-radius:16px;padding:34px 48px 44px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.auth-close{position:absolute;top:22px;right:28px;font-size:2rem;line-height:1;text-decoration:none;color:#0c1c2e}
+.auth-logo{width:48px;height:48px;margin:0 auto 8px}
+.auth-card h1{font:600 2.1rem 'Playfair Display',var(--serif);color:#0c1c2e}
+.auth-sub{color:#4a5668;font-weight:300;font-size:1.05rem;margin-top:8px}
+.auth-card .auth-note{color:#c9a96e;font-size:.75rem;margin-top:8px}
+.auth-card form{margin-top:30px;display:flex;flex-direction:column;gap:13px}
+.auth-card form input:not([type=checkbox]):not([type=radio]):not([type=hidden]){height:52px;padding:0 20px;border:1px solid #efe5d3;border-radius:8px;font:500 1rem 'Cormorant Garamond',var(--serif)}
+.auth-btn{height:52px;margin-top:7px;border:0;border-radius:8px;background:linear-gradient(90deg,#b8964b,#c6a961);color:#fff;font:700 1.05rem 'Cormorant Garamond',var(--serif);letter-spacing:.05em;cursor:pointer}
+.auth-btn:hover{filter:brightness(1.06)}
+.auth-or{display:flex;align-items:center;gap:14px;margin:20px 0 14px;color:#9a958c;font-size:.8rem}
+.auth-or::before,.auth-or::after{content:"";flex:1;height:1px;background:#efe5d3}
+.auth-social{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.auth-social a{display:flex;align-items:center;justify-content:center;gap:10px;height:50px;border:1px solid #efe5d3;border-radius:8px;text-decoration:none;font-weight:500;font-size:.92rem;color:#0c1c2e}
+.auth-social a:hover{border-color:#c6a961;background:#fcfaf5}
+.auth-social .fa-google{color:#db4437}
+.auth-social .fa-facebook{color:#1877f2;font-size:1.15rem}
+.auth-card .auth-foot{margin-top:14px;font-size:.88rem;color:#4a5668}
+.auth-foot a{color:#c3a462;text-decoration:none}
+.auth-foot a.strong{font-weight:600}
+.auth-card .alert{margin:18px 0 0;text-align:left}
+@media (max-width:600px){.auth-card{padding:30px 20px 32px}.auth-close{top:14px;right:16px}.auth-card h1{font-size:1.7rem}.auth-social{grid-template-columns:1fr}}
 
 @media (max-width:1190px){
   .bar{column-gap:8px;height:72px;padding:0 10px}

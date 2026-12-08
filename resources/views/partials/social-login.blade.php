@@ -1,6 +1,5 @@
-@if(config('services.google.client_id'))
-    <a class="btn btn-line btn-block" style="margin-top:12px" href="{{ route('auth.google') }}">Continue with Google</a>
-@endif
-@if(config('services.facebook.client_id'))
-    <a class="btn btn-line btn-block" style="margin-top:12px" href="{{ route('auth.facebook') }}">Continue with Facebook</a>
-@endif
+<div class="auth-or"><span>or</span></div>
+<div class="auth-social">
+    <a href="{{ route('auth.google') }}"><i class="fa-brands fa-google" aria-hidden="true"></i> Google</a>
+    <a href="{{ route('auth.facebook') }}"><i class="fa-brands fa-facebook" aria-hidden="true"></i> Facebook</a>
+</div>
