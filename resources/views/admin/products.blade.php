@@ -34,9 +34,9 @@
                     <td class="text-muted text-sm">{{ $p->id }}</td>
                     <td>
                         <img class="product-thumb"
-                             src="{{ $p->image ?? asset('assets/img/product.jpeg') }}"
+                             src="{{ $p->image_url }}"
                              alt="{{ $p->name }}"
-                             onerror="this.src='{{ asset('assets/img/product.jpeg') }}'">
+                             onerror="this.onerror=null;this.src='{{ asset('img/bottle.webp') }}'">
                     </td>
                     <td><strong>{{ $p->name }}</strong></td>
                     <td class="text-muted">{{ $p->category->name ?? '—' }}</td>
@@ -53,7 +53,7 @@
                     <td>
                         <div class="flex gap-1">
                             <button class="btn btn-outline btn-sm" onclick="editProduct({{ $p->id }})">Edit</button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteProduct({{ $p->id }}, '{{ addslashes($p->name) }}')">Delete</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteProduct({{ $p->id }}, {{ \Illuminate\Support\Js::from($p->name) }})">Delete</button>
                         </div>
                     </td>
                 </tr>
@@ -185,19 +185,19 @@ async function editProduct(id) {
         document.getElementById('pDesc').value = p.description || '';
         document.getElementById('pPrice').value = p.price || '';
         document.getElementById('pOriginalPrice').value = p.original_price || '';
-        document.getElementById('pStock').value = p.stock || '';
+        document.getElementById('pStock').value = p.stock ?? '';
         document.getElementById('pImage').value = p.image || '';
         document.getElementById('pImageFile').value = ''; // Reset file input
         const preview = document.getElementById('pImagePreview');
         if (p.image) {
             preview.style.display = 'block';
-            preview.querySelector('img').src = p.image;
+            preview.querySelector('img').src = p.image_url;
         } else {
             preview.style.display = 'none';
         }
         
         const catSel = document.getElementById('pCategory');
-        if (p.category_id) catSel.value = p.category_id;
+        catSel.value = p.category_id || '';
         document.getElementById('productModal').classList.add('open');
     } catch (e) {
         alert('Error loading product details');

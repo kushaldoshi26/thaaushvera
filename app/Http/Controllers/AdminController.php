@@ -6,50 +6,11 @@ use App\Models\User;
 use App\Models\Review;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Auth;
-use App\Http\Traits\RecordsLoginHistory;
 
 class AdminController extends Controller
 {
-    use RecordsLoginHistory;
 
 
-
-    /**
-     * Handle admin login form submission
-     */
-    public function login(Request $request)
-    {
-        $request->validate([
-            'email'    => 'required|email',
-            'password' => 'required|string',
-        ]);
-
-        $user = User::where('email', $request->email)->first();
-
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            return back()->withErrors(['email' => 'Invalid email or password.'])->withInput();
-        }
-
-        if (!in_array($user->role, ['admin', 'super_admin'])) {
-            return back()->withErrors(['email' => 'You do not have admin access.'])->withInput();
-        }
-
-        if (!$user->is_active) {
-            return back()->withErrors(['email' => 'Your account is deactivated. Contact super admin.'])->withInput();
-        }
-
-        Auth::login($user);
-        $user->update(['last_login_at' => now()]);
-        $this->recordLoginHistory($user->id, 'email');
-
-        // Also store a Sanctum token in session for JS API calls
-        $token = $user->createToken('admin_session')->plainTextToken;
-        session(['admin_token' => $token]);
-
-        return redirect(url('/admin'));
-    }
 
     public function dashboard()
     {
@@ -66,9 +27,12 @@ class AdminController extends Controller
             ->where('payment_status', 'paid')->sum('total_amount');
         
         // Monthly revenue (last 6 months)
-        $isSqlite = DB::connection()->getDriverName() === 'sqlite';
-        $monthFormat = $isSqlite ? "strftime('%Y-%m', created_at)" : "DATE_FORMAT(created_at, '%Y-%m')";
-        $dayFormat = $isSqlite ? "strftime('%Y-%m-%d', created_at)" : "DATE_FORMAT(created_at, '%Y-%m-%d')";
+        $format = match (DB::connection()->getDriverName()) {
+            'sqlite' => ["strftime('%Y-%m', created_at)", "strftime('%Y-%m-%d', created_at)"],
+            'pgsql' => ["to_char(created_at, 'YYYY-MM')", "to_char(created_at, 'YYYY-MM-DD')"],
+            default => ["DATE_FORMAT(created_at, '%Y-%m')", "DATE_FORMAT(created_at, '%Y-%m-%d')"],
+        };
+        [$monthFormat, $dayFormat] = $format;
 
         $monthlyRevenue = \App\Models\Order::where('payment_status', 'paid')
             ->where('created_at', '>=', now()->subMonths(6))
@@ -186,6 +150,7 @@ class AdminController extends Controller
     public function updateUser(Request $request, $id)
     {
         $user = User::findOrFail($id);
+        abort_if($user->role !== 'user' && auth()->user()->role !== 'super_admin', 403, 'Only Super Admin can edit admins.');
 
         $validated = $request->validate([
             'name'     => 'sometimes|string|max:255',
@@ -205,6 +170,8 @@ class AdminController extends Controller
     public function deleteUser($id)
     {
         $user = User::findOrFail($id);
+        abort_if($user->is_deletable === false || $user->id === auth()->id(), 403, 'This account cannot be deleted.');
+        abort_if($user->role !== 'user' && auth()->user()->role !== 'super_admin', 403, 'Only Super Admin can delete admins.');
         $user->delete();
         return response()->json(['message' => 'User deleted successfully']);
     }
@@ -397,7 +364,19 @@ class AdminController extends Controller
     {
         $request->validate(['status' => 'required|in:pending,processing,shipped,delivered,cancelled']);
         $order = \App\Models\Order::findOrFail($id);
-        $order->update(['status' => $request->status]);
+        if ($order->status === 'cancelled' && $request->status !== 'cancelled') {
+            return response()->json(['success' => false, 'message' => 'A cancelled order cannot be reopened.'], 422);
+        }
+        if ($request->status === 'cancelled' && $order->status !== 'cancelled') {
+            try {
+                app(\App\Services\OrderService::class)->cancelOrder($order); // also restores stock
+            } catch (\Exception $e) {
+                return response()->json(['success' => false, 'message' => $e->getMessage()], 422);
+            }
+        } else {
+            $paid = $request->status === 'delivered' && $order->payment_method === 'cod' ? ['payment_status' => 'paid'] : [];
+            $order->update(['status' => $request->status] + $paid);
+        }
         return response()->json(['success' => true, 'message' => 'Order status updated', 'data' => $order]);
     }
 

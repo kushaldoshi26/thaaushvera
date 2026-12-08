@@ -58,8 +58,6 @@ table.mini tr:last-child td { border-bottom:none; }
 .qa-btn { padding:9px 18px;border-radius:8px;border:1px solid #e9ecef;background:#fff;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;color:#374151;display:flex;align-items:center;gap:7px; }
 .qa-btn:hover { background:#fafafa;border-color:#c9a96e;color:#c9a96e; }
 
-.ai-shortcut { background:linear-gradient(135deg,#c9a96e15,#8b5cf610);border-color:#c9a96e40;color:#92400e; }
-.ai-shortcut:hover { background:linear-gradient(135deg,#c9a96e25,#8b5cf620); }
 </style>
 @endpush
 
@@ -70,9 +68,6 @@ table.mini tr:last-child td { border-bottom:none; }
   <div class="quick-acts">
     <button class="qa-btn" onclick="location.href='{{ url('/admin/products') }}'">📦 Add Product</button>
     <button class="qa-btn" onclick="location.href='{{ url('/admin/orders') }}'">🛒 View Orders</button>
-    <button class="qa-btn" onclick="location.href='{{ url('/admin/banners') }}'">🎨 Manage Banners</button>
-    <button class="qa-btn ai-shortcut" onclick="location.href='{{ url('/admin/ai') }}'">🤖 AI Agent</button>
-    <button class="qa-btn" onclick="location.href='{{ url('/admin/analytics') }}'">📈 Analytics</button>
   </div>
 
   {{-- KPI Cards --}}
@@ -147,7 +142,7 @@ table.mini tr:last-child td { border-bottom:none; }
       </table>
     </div>
     <div class="table-card">
-      <h3>Low Stock Alert <a href="{{ url('/admin/inventory') }}">Manage →</a></h3>
+      <h3>Low Stock Alert <a href="{{ url('/admin/products') }}">Manage →</a></h3>
       <table class="mini">
         <thead><tr><th>Product</th><th>Stock</th><th>Status</th></tr></thead>
         <tbody id="lowStockBody"><tr><td colspan="3" style="text-align:center;color:#9ca3af;padding:20px"><span class="spin"></span></td></tr></tbody>

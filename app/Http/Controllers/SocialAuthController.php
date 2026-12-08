@@ -21,16 +21,16 @@ class SocialAuthController extends Controller
 
         if (!$clientId || !$clientSecret || $clientId === 'your-google-client-id' || $clientSecret === 'your-google-client-secret') {
             \Illuminate\Support\Facades\Log::error('Google login attempted but credentials are not configured.');
-            return redirect('/profile')->with('error', 'Google login is not configured. Please set your Google OAuth credentials in the .env file.');
+            return redirect()->route('login')->with('error', 'Google login is not configured. Please use email and password.');
         }
 
-        return Socialite::driver('google')->stateless()->redirect();
+        return Socialite::driver('google')->redirect();
     }
 
     public function handleGoogleCallback()
     {
         try {
-            $socialUser = Socialite::driver('google')->stateless()->user();
+            $socialUser = Socialite::driver('google')->user();
 
             $user = User::where('email', $socialUser->getEmail())->first();
 
@@ -73,45 +73,16 @@ class SocialAuthController extends Controller
             
             // Redirect admins to admin panel, users to profile
             if (in_array($user->role, ['admin', 'super_admin'])) {
-                return redirect('/admin');
+                return redirect()->route('admin.dashboard');
             }
-            return redirect('/profile');
+            return redirect()->route('login');
 
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Google callback error: ' . $e->getMessage(), [
                 'exception' => $e,
-                'request' => request()->all(),
             ]);
-            return redirect('/profile')->with('error', 'Google login failed: ' . $e->getMessage());
+            return redirect()->route('login')->with('error', 'Google login failed. Please try again.');
         }
-    }
-
-    /**
-     * Diagnostic method to help resolve 400 redirect_uri_mismatch errors
-     */
-    public function debugGoogleAuth()
-    {
-        $clientId = config('services.google.client_id');
-        $redirectUri = config('services.google.redirect');
-        $currentAppUrl = config('app.url');
-        
-        $expectedRedirectUri = route('auth.google.callback');
-        
-        return response()->json([
-            'environment' => [
-                'APP_URL' => $currentAppUrl,
-                'current_request_url' => request()->fullUrl(),
-                'is_https' => request()->secure(),
-            ],
-            'google_config' => [
-                'client_id_configured' => !empty($clientId) && $clientId !== 'your-google-client-id',
-                'redirect_uri_in_config' => $redirectUri,
-            ],
-            'diagnostic' => [
-                'computed_callback_url' => $expectedRedirectUri,
-                'instruction' => 'Copy the "computed_callback_url" above and paste it into your Google Cloud Console "Authorized redirect URIs" section.',
-            ]
-        ]);
     }
 
     public function redirectToFacebook()
@@ -121,21 +92,21 @@ class SocialAuthController extends Controller
 
         if (!$clientId || !$clientSecret || $clientId === 'your-facebook-client-id' || $clientSecret === 'your-facebook-client-secret') {
             \Illuminate\Support\Facades\Log::error('Facebook login attempted but credentials are not configured.');
-            return redirect('/profile')->with('error', 'Facebook login is not configured. Please set your Facebook OAuth credentials in the .env file.');
+            return redirect()->route('login')->with('error', 'Facebook login is not configured. Please use email and password.');
         }
 
-        return Socialite::driver('facebook')->stateless()->redirect();
+        return Socialite::driver('facebook')->redirect();
     }
 
     public function handleFacebookCallback()
     {
         try {
-            $socialUser = Socialite::driver('facebook')->stateless()->user();
+            $socialUser = Socialite::driver('facebook')->user();
 
             // Handle case where Facebook might not provide email
             $email = $socialUser->getEmail();
             if (!$email) {
-                return redirect('/profile')->with('error', 'Facebook login requires email access. Please try again or use Google login.');
+                return redirect()->route('login')->with('error', 'Facebook login requires email access. Please try again or use Google login.');
             }
 
             $user = User::where('email', $email)->first();
@@ -164,11 +135,11 @@ class SocialAuthController extends Controller
 
             Auth::login($user);
             $this->recordLoginHistory($user->id, 'facebook');
-            return redirect('/profile'); // Changed to dashboard if needed
+            return redirect()->route('login'); // Changed to dashboard if needed
 
         } catch (\Exception $e) {
             \Illuminate\Support\Facades\Log::error('Facebook callback error: ' . $e->getMessage());
-            return redirect('/profile')->with('error', 'Facebook login failed. Please try again.');
+            return redirect()->route('login')->with('error', 'Facebook login failed. Please try again.');
         }
     }
 }

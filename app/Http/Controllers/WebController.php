@@ -17,7 +17,7 @@ class WebController extends Controller
     public function home()
     {
         try {
-            $products = Product::with('category')
+            $products = Product::active()->with('category')
                 ->latest()
                 ->take(4)
                 ->get();
@@ -47,11 +47,6 @@ class WebController extends Controller
         return view('frontend.contact');
     }
 
-    public function up()
-    {
-        return response()->json(['status' => 'ok'], 200);
-    }
-
     public function contactPost(StoreContactRequest $request)
     {
         $validated = $request->validated();
@@ -66,47 +61,46 @@ class WebController extends Controller
             // Log the error but don't show it to user
             \Log::error('Contact form email failed: ' . $e->getMessage());
 
-            // Still show success to user (email will be sent later via queue)
-            return back()->with('contact_success', 'Thank you for reaching out! We\'ll get back to you soon.');
+            return back()->withInput()->withErrors(['message' => 'We could not send your message right now. Please email us directly.']);
         }
     }
 
     public function products(Request $request)
     {
-        $productsQuery = Product::with('category');
+        $query = Product::active()->with('category');
 
         if ($request->filled('search')) {
-            $search = trim(strip_tags($request->search));
-            $productsQuery->where('name', 'like', '%' . $search . '%');
+            $term = '%' . mb_strtolower(trim((string) $request->query('search'))) . '%';
+            $query->whereRaw('LOWER(name) LIKE ?', [$term]);
         }
         if ($request->filled('category')) {
-            $productsQuery->where('category_id', $request->category);
+            $query->where('category_id', (int) $request->query('category'));
         }
+        match ($request->query('sort')) {
+            'price_low' => $query->orderBy('price'),
+            'price_high' => $query->orderByDesc('price'),
+            default => $query->latest()->orderByDesc('id'),
+        };
 
-        $products = $productsQuery->latest()->paginate(12);
-        $categories = Category::orderBy('name')->get();
-
-        return view('frontend.products', compact('products', 'categories'));
+        return view('frontend.products', [
+            'products' => $query->paginate(12)->withQueryString(),
+            'categories' => Category::orderBy('name')->get(),
+        ]);
     }
 
     public function product(Request $request)
     {
-        $productId = $request->query('id');
-        if ($productId) {
-            $product = Product::with(['category', 'reviews.user'])->findOrFail($productId);
-            $related = Product::with('category')
-                ->where('id', '!=', $product->id)
-                ->where('category_id', $product->category_id)
-                ->take(4)->get();
-            return view('frontend.product', compact('product', 'related'));
+        if (!$request->query('id')) {
+            return redirect()->route('products');
         }
 
-        try {
-            $products = Product::active()->with('category')->latest()->take(4)->get();
-        } catch (\Exception $e) {
-            $products = Product::with('category')->latest()->take(4)->get();
-        }
-        return view('frontend.product', compact('products'));
+        $product = Product::active()->with('category')->findOrFail((int) $request->query('id'));
+
+        return view('frontend.product', [
+            'product' => $product,
+            'reviews' => $product->reviews()->where('is_approved', true)->with('user')->latest()->take(10)->get(),
+            'related' => Product::active()->where('id', '!=', $product->id)->latest()->take(3)->get(),
+        ]);
     }
 
     public function cart()
@@ -114,19 +108,9 @@ class WebController extends Controller
         return view('frontend.cart');
     }
 
-    public function payment()
+    public function privacy()
     {
-        return view('frontend.payment');
-    }
-
-    public function profile()
-    {
-        try {
-            $user = auth()->user();
-        } catch (\Exception $e) {
-            $user = null;
-        }
-        return view('frontend.profile', ['user' => $user]);
+        return view('frontend.privacy');
     }
 
     public function terms()
@@ -195,12 +179,5 @@ class WebController extends Controller
     public function adminLoginHistory()
     {
         return view('admin.login-history');
-    }
-
-    public function adminLogout()
-    {
-        session()->forget('admin_token');
-        \Illuminate\Support\Facades\Auth::logout();
-        return redirect(url('/profile?intent=admin-login'))->with('success', 'You have been logged out.');
     }
 }

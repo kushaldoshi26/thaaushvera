@@ -14,7 +14,7 @@ class ProductController extends Controller
     public function index(Request $request)
     {
         try {
-            $perPage = $request->query('per_page', 12);
+            $perPage = min(60, max(1, (int) $request->query('per_page', 12)));
             $search = $request->query('search', '');
             $category = $request->query('category', '');
             $sortBy = $request->query('sort_by', 'created_at');
@@ -40,7 +40,10 @@ class ProductController extends Controller
             }
 
             // Sorting
-            $query->orderBy($sortBy, $sortOrder);
+            $query->orderBy(
+                in_array($sortBy, ['created_at', 'price', 'name'], true) ? $sortBy : 'created_at',
+                $sortOrder === 'asc' ? 'asc' : 'desc'
+            );
 
             // Paginate
             $products = $query->paginate($perPage);
@@ -61,7 +64,7 @@ class ProductController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Error fetching products',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }
@@ -87,7 +90,7 @@ class ProductController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Error fetching product',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }
@@ -112,11 +115,7 @@ class ProductController extends Controller
             ]);
 
             if ($request->hasFile('image_file')) {
-                $file = $request->file('image_file');
-                $filename = time() . '_' . preg_replace('/[^A-Za-z0-9\-.]/', '', $file->getClientOriginalName());
-                // Use Laravel Storage to avoid raw mkdir() permission errors on cloud hosts
-                $file->storeAs('products', $filename, 'public');
-                $validated['image'] = url('storage/products/' . $filename);
+                $validated['image'] = \App\Support\ImageStore::put($request->file('image_file'));
                 unset($validated['image_file']);
             }
 
@@ -138,7 +137,7 @@ class ProductController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Error creating product',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }
@@ -164,10 +163,7 @@ class ProductController extends Controller
             ]);
 
             if ($request->hasFile('image_file')) {
-                $file = $request->file('image_file');
-                $filename = time() . '_' . preg_replace('/[^A-Za-z0-9\-.]/', '', $file->getClientOriginalName());
-                $file->storeAs('products', $filename, 'public');
-                $validated['image'] = url('storage/products/' . $filename);
+                $validated['image'] = \App\Support\ImageStore::put($request->file('image_file'));
                 unset($validated['image_file']);
             }
 
@@ -193,7 +189,7 @@ class ProductController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Error updating product',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }
@@ -205,12 +201,18 @@ class ProductController extends Controller
     {
         try {
             $product = Product::findOrFail($id);
-            
+
+            if ($product->orderItems()->exists()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'This product has orders, so it cannot be deleted. Set its stock to 0 instead.'
+                ], 422);
+            }
+
             \Illuminate\Support\Facades\DB::transaction(function () use ($product) {
                 if(method_exists($product, 'reviews')) $product->reviews()->delete();
                 if(method_exists($product, 'cartItems')) $product->cartItems()->delete();
                 if(method_exists($product, 'stockHistory')) $product->stockHistory()->delete();
-                if(method_exists($product, 'orderItems')) $product->orderItems()->delete();
                 
                 $product->delete();
             });
@@ -229,7 +231,7 @@ class ProductController extends Controller
             return response()->json([
                 'success' => false,
                 'message' => 'Error deleting product',
-                'error' => $e->getMessage()
+                'error' => config('app.debug') ? $e->getMessage() : null
             ], 500);
         }
     }

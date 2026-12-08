@@ -1,109 +1,13 @@
 @extends('layouts.app')
-
 @section('title', 'Terms & Conditions — AUSHVERA')
 
-@push('styles')
-<style>
-    .terms-container {
-        max-width: 900px;
-        margin: 0 auto;
-        padding: 120px 2rem 80px;
-        background: var(--cream);
-    }
-    
-    .terms-header {
-        text-align: center;
-        margin-bottom: 60px;
-    }
-    
-    .terms-header h1 {
-        font-family: 'Cormorant Garamond', serif;
-        font-size: 48px;
-        font-weight: 300;
-        color: var(--charcoal);
-        margin-bottom: 20px;
-        letter-spacing: 2px;
-    }
-    
-    .terms-header .divider {
-        width: 60px;
-        height: 1px;
-        background: var(--gold);
-        margin: 0 auto;
-    }
-    
-    .terms-content {
-        font-size: 16px;
-        line-height: 1.8;
-        color: var(--charcoal);
-    }
-    
-    .terms-content h2 {
-        font-family: 'Cormorant Garamond', serif;
-        font-size: 28px;
-        font-weight: 400;
-        color: var(--charcoal);
-        margin-top: 40px;
-        margin-bottom: 20px;
-    }
-    
-    .terms-content h3 {
-        font-family: 'Cormorant Garamond', serif;
-        font-size: 22px;
-        font-weight: 400;
-        color: var(--charcoal);
-        margin-top: 30px;
-        margin-bottom: 15px;
-    }
-    
-    .terms-content p {
-        margin-bottom: 16px;
-        color: #5E5E5E;
-    }
-    
-    .terms-content ul {
-        margin: 20px 0;
-        padding-left: 30px;
-    }
-    
-    .terms-content li {
-        margin-bottom: 10px;
-        color: #5E5E5E;
-    }
-    
-    .terms-intro {
-        font-size: 17px;
-        margin-bottom: 40px;
-        padding: 30px;
-        background: rgba(198, 164, 92, 0.05);
-        border-left: 3px solid var(--gold);
-    }
-    
-    @media (max-width: 768px) {
-        .terms-container {
-            padding: 100px 1.5rem 60px;
-        }
-        
-        .terms-header h1 {
-            font-size: 36px;
-        }
-        
-        .terms-content h2 {
-            font-size: 24px;
-        }
-    }
-</style>
-@endpush
-
 @section('content')
-<div class="terms-container">
-    <div class="terms-header">
-        <h1>Terms & Conditions</h1>
-        <div class="divider"></div>
-    </div>
-    
-    <div class="terms-content">
-        <div class="terms-intro">
+<article class="section">
+    <div class="narrow prose">
+        <h1 class="center">Terms &amp; Conditions</h1>
+        <div class="center"><div class="rule"></div></div>
+
+        <div>
             <p>Welcome to Aushvera GlobalBiz LLP ("Aushvera", "Company", "we", "our", "us").</p>
             <p>By accessing or using our website, purchasing our products, or engaging with us as a customer, retailer, distributor, or business partner, you agree to be bound by the following Terms & Conditions.</p>
             <p><strong>If you do not agree, please discontinue use of this website.</strong></p>
@@ -248,5 +152,5 @@
             <li>Continued use of the website after changes constitutes acceptance of revised Terms.</li>
         </ul>
     </div>
-</div>
+</article>
 @endsection

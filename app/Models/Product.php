@@ -18,6 +18,39 @@ class Product extends Model
     ];
 
 
+    protected $appends = ['image_url'];
+
+    public const PLACEHOLDER = 'img/bottle.webp';
+
+    /** Always an absolute URL, so images work on every page depth. */
+    public function getImageUrlAttribute(): string
+    {
+        $image = trim((string) $this->image);
+
+        if ($image === '') {
+            return asset(self::PLACEHOLDER);
+        }
+
+        // Uploads made before images moved into the database no longer exist on disk.
+        if (preg_match('#(^|/)storage/(products/.+)$#', $image, $m)) {
+            return is_file(storage_path('app/public/' . $m[2])) && is_link(public_path('storage'))
+                ? asset('storage/' . $m[2])
+                : asset(self::PLACEHOLDER);
+        }
+
+        if (preg_match('#^(https?:)?//#', $image)) {
+            return $image;
+        }
+
+        $path = ltrim($image, '/');
+
+        if (!str_starts_with($path, 'media/') && !is_file(public_path($path))) {
+            return asset(self::PLACEHOLDER);
+        }
+
+        return asset(str_replace(' ', '%20', $path));
+    }
+
     // ─── Relationships ───────────────────────────────────────────────────────
 
     public function category()

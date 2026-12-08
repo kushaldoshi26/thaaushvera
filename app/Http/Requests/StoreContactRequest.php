@@ -20,8 +20,8 @@ class StoreContactRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name'    => ['required', 'string', 'max:100', 'regex:/^[a-zA-Z\s\-\'\.]+$/'],
-            'email'   => ['required', 'email:rfc,dns', 'max:150'],
+            'name'    => ['required', 'string', 'max:100', 'regex:/^[\pL\pM\s\-\'\.]+$/u'],
+            'email'   => ['required', 'email', 'max:150'],
             'message' => ['required', 'string', 'min:10', 'max:2000'],
         ];
     }
@@ -46,20 +46,5 @@ class StoreContactRequest extends FormRequest
             'message.min'      => 'Your message must be at least 10 characters long',
             'message.max'      => 'Your message cannot exceed 2000 characters',
         ];
-    }
-
-    /**
-     * Sanitize input data
-     */
-    public function validated($key = null, $default = null)
-    {
-        $validated = parent::validated();
-        
-        // Sanitize inputs
-        $validated['name'] = trim(htmlspecialchars($validated['name'], ENT_QUOTES, 'UTF-8'));
-        $validated['email'] = trim(strtolower($validated['email']));
-        $validated['message'] = trim(htmlspecialchars($validated['message'], ENT_QUOTES, 'UTF-8'));
-        
-        return $key ? ($validated[$key] ?? $default) : $validated;
     }
 }

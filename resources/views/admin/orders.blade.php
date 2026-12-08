@@ -38,7 +38,7 @@
     </div>
     <div class="stat-card">
         <div class="stat-icon purple">💰</div>
-        <div><div class="stat-label">Revenue</div><div class="stat-value" style="font-size:1.1rem;">₹{{ number_format($orders->sum('total_amount'), 0) }}</div></div>
+        <div><div class="stat-label">Revenue</div><div class="stat-value" style="font-size:1.1rem;">₹{{ number_format($orders->where('payment_status','paid')->sum('total_amount'), 0) }}</div></div>
     </div>
 </div>
 
@@ -63,12 +63,15 @@
                     <td>
                         <div><strong>{{ $order->user->name ?? 'Guest' }}</strong></div>
                         <div class="text-sm text-muted">{{ $order->user->email ?? '—' }}</div>
+                        @if($order->ship_address)
+                            <div class="text-sm" style="max-width:260px">{{ $order->ship_name }}, {{ $order->ship_phone }}<br>{{ $order->ship_address }}, {{ $order->ship_city }}, {{ $order->ship_state }} {{ $order->ship_pincode }}</div>
+                        @endif
                     </td>
                     <td class="text-muted text-sm">{{ $order->created_at->format('M d, Y') }}<br>{{ $order->created_at->format('H:i') }}</td>
                     <td><strong>₹{{ number_format($order->total_amount, 2) }}</strong></td>
                     <td>
                         <span class="badge {{ $order->payment_status === 'paid' ? 'badge-paid' : 'badge-pending' }}">
-                            {{ ucfirst($order->payment_status ?? 'pending') }}
+                            {{ ucfirst($order->payment_status ?? 'pending') }} · {{ strtoupper($order->payment_method ?? '') }}
                         </span>
                     </td>
                     <td>

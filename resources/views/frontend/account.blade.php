@@ -1,0 +1,55 @@
+@extends('layouts.app')
+@section('title', 'My Account — AUSHVERA')
+
+@section('content')
+<section class="section">
+    <div class="wrap">
+        <div class="center"><p class="eyebrow">My account</p><h1>Hello, {{ $user->name }}</h1><div class="rule"></div></div>
+        @include('partials.errors')
+        <div class="panel">
+            <h3>My orders</h3>
+            @if($orders->isEmpty())
+                <p class="muted">No orders yet. <a href="{{ route('products') }}">Start shopping</a></p>
+            @else
+                <div class="scroll"><table class="table">
+                    <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+                    <tbody>
+                    @foreach($orders as $order)
+                        <tr>
+                            <td><a href="{{ route('orders.show', $order) }}">#{{ $order->id }}</a></td>
+                            <td>{{ $order->created_at->format('d M Y') }}</td>
+                            <td>{{ $order->items->sum('quantity') }}</td>
+                            <td>₹{{ number_format($order->total_amount, 2) }}</td>
+                            <td><span class="pill">{{ $order->status }}</span></td>
+                        </tr>
+                    @endforeach
+                    </tbody>
+                </table></div>
+            @endif
+        </div>
+
+        <div class="two" style="margin-top:28px;align-items:start">
+            <form class="panel" method="post" action="{{ route('account.update') }}">
+                @csrf @method('PUT')
+                <h3 style="margin-bottom:14px">Profile</h3>
+                <p class="small muted">{{ $user->email }}</p>
+                @foreach(['name' => 'Name', 'phone' => 'Mobile number', 'address' => 'Address', 'city' => 'City', 'state' => 'State', 'pincode' => 'PIN code'] as $field => $label)
+                    <div class="field"><label for="{{ $field }}">{{ $label }}</label><input id="{{ $field }}" name="{{ $field }}" value="{{ old($field, $user->$field) }}" @required($field === 'name')></div>
+                @endforeach
+                <button class="btn" type="submit">Save</button>
+            </form>
+            <div>
+                <form class="panel" method="post" action="{{ route('account.password') }}">
+                    @csrf @method('PUT')
+                    <h3 style="margin-bottom:14px">Change password</h3>
+                    <div class="field"><label for="current_password">Current password</label><input id="current_password" type="password" name="current_password" autocomplete="current-password" required></div>
+                    <div class="field"><label for="password">New password</label><input id="password" type="password" name="password" autocomplete="new-password" minlength="8" required></div>
+                    <div class="field"><label for="password_confirmation">Repeat new password</label><input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" required></div>
+                    <button class="btn btn-line" type="submit">Update password</button>
+                </form>
+                <form method="post" action="{{ route('logout') }}" style="margin-top:20px">@csrf<button class="btn btn-block" type="submit">Sign out</button></form>
+            </div>
+        </div>
+    </div>
+</section>
+@endsection

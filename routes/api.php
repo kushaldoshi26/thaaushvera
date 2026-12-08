@@ -1,47 +1,28 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
-use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProductController;
-use App\Http\Controllers\OrderController;
 use App\Http\Controllers\AdminController;
 use App\Http\Controllers\ReviewController;
 use App\Http\Controllers\CouponController;
 use App\Http\Controllers\BannerController;
-use App\Http\Controllers\CartController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\AdminManagementController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AdminRegisterController;
 use App\Http\Controllers\InventoryController;
-use App\Http\Controllers\OAuthController;
 use App\Http\Controllers\AdminPasswordGeneratorController;
-use App\Http\Controllers\OTPController;
 
 
 
 // Public banner routes
 Route::get('/banners', [BannerController::class, 'index']);
 
-// Public auth routes
-Route::middleware('web')->group(function () {
-    Route::post('/register', [AuthController::class, 'register']);
-    Route::post('/login', [AuthController::class, 'login']);
-});
+// Customer sign-in, cart and checkout use the session-based routes in web.php.
 Route::middleware(['web', 'auth:sanctum,web', 'admin'])->group(function () {
     Route::post('/admin/register', [AdminRegisterController::class, 'register']);
 });
-
-// OAuth routes (public)
-Route::post('/oauth/callback', [OAuthController::class, 'handleGoogleCallback']);
-
-// OTP routes (public)
-Route::post('/otp/generate', [OTPController::class, 'generateOTP']);
-Route::post('/otp/verify', [OTPController::class, 'verifyOTP']);
-Route::post('/otp/resend', [OTPController::class, 'resendOTP']);
-Route::post('/otp/verify-2fa', [OTPController::class, 'verify2FACode']);
 
 // Public product routes
 Route::get('/products', [ProductController::class, 'index']);
@@ -50,55 +31,6 @@ Route::get('/products/{id}/reviews', [ReviewController::class, 'getProductReview
 
 // Public category routes
 Route::get('/categories', [CategoryController::class, 'index']);
-
-// Public subscription plans
-Route::get('/subscription-plans', [\App\Http\Controllers\UserSubscriptionController::class, 'plans']);
-
-// ── Email / OTP routes (public) ──────────────────────────────────────────────
-Route::post('/email/otp/registration', [\App\Http\Controllers\EmailController::class, 'sendRegistrationOtp']);
-Route::post('/email/otp/verify',       [\App\Http\Controllers\EmailController::class, 'verifyOtp']);
-Route::post('/email/forgot-password',  [\App\Http\Controllers\EmailController::class, 'sendPasswordResetOtp']);
-Route::post('/email/reset-password',   [\App\Http\Controllers\EmailController::class, 'resetPassword']);
-
-// Protected routes (require auth:sanctum or web session)
-Route::middleware(['web', 'auth:sanctum,web'])->group(function () {
-    // Auth routes
-    Route::post('/logout', [AuthController::class, 'logout']);
-    Route::get('/user', [AuthController::class, 'user']);
-    Route::post('/change-password', [AuthController::class, 'changePassword']);
-    
-    // OAuth account management (authenticated users)
-    Route::post('/oauth/link', [OAuthController::class, 'linkOAuthAccount']);
-    Route::post('/oauth/unlink', [OAuthController::class, 'unlinkOAuthAccount']);
-    Route::get('/oauth/connected-providers', [OAuthController::class, 'getConnectedProviders']);
-    
-    // OTP status (authenticated users)
-    Route::get('/otp/status', [OTPController::class, 'getOTPStatus']);
-
-    // Cart routes
-    Route::get('/cart', [CartController::class, 'show']);
-    Route::post('/cart/add', [CartController::class, 'addItem']);
-    Route::put('/cart/items/{itemId}', [CartController::class, 'updateItem']);
-    Route::delete('/cart/items/{itemId}', [CartController::class, 'removeItem']);
-    Route::delete('/cart/clear', [CartController::class, 'clear']);
-    Route::get('/cart/count', [CartController::class, 'count']);
-
-    // Order routes
-    Route::post('/checkout', [OrderController::class, 'checkout']);
-    Route::get('/orders', [OrderController::class, 'index']);
-    Route::get('/orders/{id}', [OrderController::class, 'show']);
-    Route::put('/orders/{id}/cancel', [OrderController::class, 'cancel']);
-    Route::post('/orders/{id}/pay', [OrderController::class, 'pay']);
-
-    // Review routes
-    Route::post('/reviews', [ReviewController::class, 'store']);
-
-    // Subscription routes
-    Route::get('/my-subscription', [\App\Http\Controllers\UserSubscriptionController::class, 'mySubscription']);
-    Route::post('/subscribe', [\App\Http\Controllers\UserSubscriptionController::class, 'subscribe']);
-    Route::post('/subscription/cancel', [\App\Http\Controllers\UserSubscriptionController::class, 'cancel']);
-    Route::get('/subscription/history', [\App\Http\Controllers\UserSubscriptionController::class, 'history']);
-});
 
 // Protected admin routes (require session or token + admin role)
 Route::middleware(['web', 'auth:sanctum,web', 'admin'])->prefix('admin')->group(function () {
@@ -198,13 +130,5 @@ Route::middleware(['web', 'auth:sanctum,web', 'admin'])->prefix('admin')->group(
     Route::post('/banners/delete', [BannerController::class, 'delete']);
 });
 
-// Public coupon validation (no auth required)
-Route::post('/coupons/validate', [CouponController::class, 'validate']);
-
-// Payment verification
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post('/payment/create-razorpay-order', [\App\Http\Controllers\PaymentController::class, 'createRazorpayOrder']);
-    Route::post('/payment/verify', [\App\Http\Controllers\PaymentController::class, 'verifyPayment']);
-});
+// Razorpay server-to-server notifications (signature checked in the controller)
 Route::post('/payment/webhook', [\App\Http\Controllers\PaymentController::class, 'webhook']);
-Route::middleware('auth:sanctum')->put('/profile', [AuthController::class, 'updateProfile']);

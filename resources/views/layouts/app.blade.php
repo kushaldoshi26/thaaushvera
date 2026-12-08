@@ -3,20 +3,23 @@
 <head>
     @include('partials.meta')
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
-    {{-- Use the original complete styles.css which has all nav, hero, banner, footer styles --}}
-    <link rel="stylesheet" href="{{ asset('styles.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/responsive.css') }}">
-    @stack('styles')
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('css/store.css') }}?v={{ filemtime(public_path('css/store.css')) }}">
 </head>
 <body>
     @include('partials.nav')
-    <main id="main-content">
+    <main>
+        @if(session('status') || session('error') || session('success'))
+            <div class="narrow">
+                <div class="alert {{ session('error') ? 'bad' : '' }}">{{ session('error') ?? session('status') ?? session('success') }}</div>
+            </div>
+        @endif
         @yield('content')
     </main>
     @include('partials.footer')
+    <div class="toast" id="toast" role="status">Added to cart <a href="{{ route('cart') }}">View cart</a></div>
+    <script src="{{ asset('js/store.js') }}?v={{ filemtime(public_path('js/store.js')) }}"></script>
     @stack('scripts')
-    {{-- Veda AI Chatbot Widget --}}
-    <script src="{{ asset('assets/js/chatbot.js') }}" defer></script>
 </body>
 </html>

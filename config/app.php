@@ -55,6 +55,11 @@ return [
     'url' => env('APP_URL', 'http://localhost'),
 
     'admin_email' => env('ADMIN_EMAIL', 'admin@aushvera.com'),
+
+    'super_admin' => [
+        'email' => env('SUPER_ADMIN_EMAIL'),
+        'password' => env('SUPER_ADMIN_PASSWORD'),
+    ],
     'support_email' => env('SUPPORT_EMAIL', 'support@aushvera.com'),
     'contact_form_email' => env('CONTACT_FORM_EMAIL', 'contact@aushvera.com'),
 

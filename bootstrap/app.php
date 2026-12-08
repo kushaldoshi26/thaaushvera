@@ -15,22 +15,18 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Trust Render's reverse proxy for HTTPS detection
         $middleware->trustProxies(at: '*');
+        $middleware->redirectUsersTo('/profile');
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
-            'auth'  => \App\Http\Middleware\Authenticate::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // Handle AuthenticationException for API requests
+        // JSON for API calls; everything else goes to the sign-in page.
         $exceptions->render(function (AuthenticationException $e, $request) {
             if ($request->is('api/*') || $request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Unauthorized'
-                ], 401);
+                return response()->json(['success' => false, 'message' => 'Unauthorized'], 401);
             }
-            // For web requests, redirect to unified profile page
-            return redirect(url('/profile?intent=admin-login'))
-                ->withErrors(['email' => 'Please log in to access the admin panel.']);
+
+            return redirect()->guest(route('login'));
         });
     })->create();

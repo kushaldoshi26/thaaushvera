@@ -39,7 +39,7 @@ class AdminMiddleware
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => 'Unauthorized. Admin access required.'], 403);
             }
-            return redirect(url('/profile?intent=admin-login'))->withErrors(['email' => 'You do not have admin access.']);
+            abort(403, 'Admin access required.');
         }
 
         // Block deactivated accounts
@@ -48,7 +48,7 @@ class AdminMiddleware
                 return response()->json(['success' => false, 'message' => 'Your account has been deactivated.'], 403);
             }
             Auth::logout();
-            return redirect(url('/profile?intent=admin-login'))->withErrors(['email' => 'Your account has been deactivated. Contact super admin.']);
+            return redirect()->route('login')->withErrors(['email' => 'Your account has been deactivated. Contact super admin.']);
         }
 
         $level = $user->admin_level ?? ($user->role === 'super_admin' ? 'super' : 'staff');
@@ -82,6 +82,12 @@ class AdminMiddleware
                     return redirect()->route('admin.dashboard')->withErrors(['error' => 'You do not have permission to access this area.']);
                 }
             }
+        }
+
+        // Staff accounts are read-only.
+        if ($level === 'staff' && $user->role !== 'super_admin' && !$request->isMethodSafe()
+            && !$request->is('admin/logout')) {
+            return response()->json(['success' => false, 'message' => 'Staff accounts are read-only.'], 403);
         }
 
         return $next($request);

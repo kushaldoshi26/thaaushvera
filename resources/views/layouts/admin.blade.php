@@ -128,11 +128,6 @@
 
             <div class="sidebar-divider"></div>
 
-            {{-- AI Agent — All levels --}}
-            <a href="{{ url('/admin') }}" class="sidebar-link">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
-                AI Agent
-            </a>
 
             {{-- Create Admin — Super Admin only --}}
             @if($isSuper)
@@ -169,26 +164,11 @@
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
                 Logout
             </button>
+            <form id="adminLogoutForm" method="post" action="{{ route('logout') }}">@csrf</form>
             <script>
                 function adminLogoutAction() {
-                    localStorage.removeItem('auth_token');
-                    localStorage.removeItem('admin_token');
-                    localStorage.removeItem('admin_role');
-                    localStorage.removeItem('currentUser');
-                    localStorage.removeItem('token');
-                    localStorage.removeItem('user');
-                    localStorage.removeItem('isLoggedIn');
-                    sessionStorage.removeItem('login_popup_shown');
-                    // Also attempt server logout just in case
-                    fetch('/api/logout', {
-                        method: 'POST',
-                        headers: {
-                            'Accept': 'application/json',
-                            'Authorization': 'Bearer ' + (localStorage.getItem('admin_token') || localStorage.getItem('auth_token'))
-                        }
-                    }).catch(() => {}).finally(() => {
-                        window.location.href = '/profile';
-                    });
+                    ['auth_token', 'admin_token', 'admin_role', 'currentUser'].forEach(k => localStorage.removeItem(k));
+                    document.getElementById('adminLogoutForm').submit();
                 }
             </script>
             </div>
@@ -208,14 +188,14 @@
 <style>
 .topbar-logout-btn {
     display: flex; align-items: center; gap: 6px;
-    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-    color: #fff; padding: 6px 14px; border-radius: 6px;
+    background: #fff; border: 1px solid #d1d5db;
+    color: #374151; padding: 6px 14px; border-radius: 6px;
     font-size: 13px; cursor: pointer; transition: all 0.2s;
     font-family: 'Inter', sans-serif;
 }
-.topbar-logout-btn:hover { background: rgba(220,53,69,0.8); border-color: transparent; }
+.topbar-logout-btn:hover { background: #dc3545; color: #fff; border-color: transparent; }
 .topbar-actions { display:flex; align-items:center; gap:16px; }
-.topbar-admin { color:rgba(255,255,255,0.8); font-size:13px; }
+.topbar-admin { color:#374151; font-size:13px; }
 </style>
 
 <script>
@@ -266,10 +246,7 @@
         return originalFetch.call(this, input, init);
     };
 
-    // Inject session token into localStorage so API calls work after web login
-    @if(session('admin_token'))
-    localStorage.setItem('auth_token', '{{ session("admin_token") }}');
-    @endif
+    ['auth_token', 'admin_token'].forEach(k => localStorage.removeItem(k));
 
     // Store admin level info for page-level permission checks
     window.ADMIN_LEVEL = '{{ $level }}';

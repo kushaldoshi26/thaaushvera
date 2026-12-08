@@ -4,6 +4,13 @@ set -e
 echo "=== AUSHVERA Laravel Startup ==="
 
 # ─── Create .env file from environment variables ─────────────────────────────
+# Render generates APP_KEY as a plain string; turn it into a stable Laravel key
+# (otherwise a new key is made on every boot and everyone is signed out).
+if [ -n "$APP_KEY" ] && [[ "$APP_KEY" != base64:* ]]; then
+    APP_KEY="base64:$(php -r 'echo base64_encode(hash("sha256", getenv("APP_KEY"), true));')"
+    export APP_KEY
+fi
+
 # Render injects env vars as system env, but Laravel needs a physical .env file
 ENV_FILE="/var/www/html/.env"
 
@@ -73,6 +80,8 @@ MAIL_FROM_NAME="AUSHVERA"
 
 BCRYPT_ROUNDS=12
 ADMIN_EMAIL=${ADMIN_EMAIL:-admin@aushvera.com}
+SUPER_ADMIN_EMAIL=${SUPER_ADMIN_EMAIL:-}
+SUPER_ADMIN_PASSWORD="${SUPER_ADMIN_PASSWORD:-}"
 EOF
 
 echo ".env file created."
@@ -129,7 +138,7 @@ echo "Starting keep-alive background ping..."
 (
     while true; do
         sleep 840  # 14 minutes
-        curl -s -o /dev/null -w "%{http_code}" "${APP_URL:-https://thaaaaaaushvera.onrender.com}/api/health" || true
+        curl -s -o /dev/null -w "%{http_code}" "${APP_URL:-https://thaaaaaaushvera.onrender.com}/up" || true
         echo "[keep-alive] Pinged at $(date)"
     done
 ) &

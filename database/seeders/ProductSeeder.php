@@ -12,6 +12,12 @@ class ProductSeeder extends Seeder
      */
     public function run(): void
     {
+        // Only fill an empty shop, so products deleted in the admin panel stay deleted.
+        if (Product::query()->exists()) {
+            return;
+        }
+
+
         $products = [
             [
                 'name' => 'Ashvattha Classic Tea',
