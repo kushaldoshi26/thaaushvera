@@ -1,5 +1,25 @@
 @extends('layouts.app')
 
+@push('styles')
+<style>
+.pg-home{--navy:#0B1C2D;--gold:#B8964C;--gold-light:#D4AF6A;--cream:#F7F4EE;--beige:#E8E3D8;--ink:#4A4A4A;color:#4A4A4A;font-weight:300}
+.pg-home .section{padding:8rem 0;background:var(--cream)}
+.pg-home .section.dark{background:var(--navy)}
+.pg-home .section.sand{background:var(--beige)}
+.pg-home .section.collection-band{background:var(--beige)}
+.pg-home h2.caps{font-family:'Cinzel',serif;font-weight:400;font-variant:normal;text-transform:none;letter-spacing:.04em;font-size:clamp(1.6rem,3vw,2.5rem)}
+.pg-home .dark h2.caps{color:var(--cream)}
+.pg-home .ritual-step .num{display:flex;align-items:center;justify-content:center;width:60px;height:60px;margin:0 auto 2rem;border:2px solid var(--gold);border-radius:50%;font:400 1.5rem 'Playfair Display',serif;color:var(--gold)}
+.pg-home .showcase h2.caps{font-size:clamp(2.2rem,4.4vw,3.5rem);color:#000}
+.pg-home .showcase .subline{font:italic 400 1.4rem 'Playfair Display',serif;color:#000;margin:1rem 0 2.5rem}
+.pg-home .showcase .ticks{list-style:none;margin:0 0 2.5rem}
+.pg-home .showcase .ticks li{position:relative;padding:.8rem 0 .8rem 2rem;font-size:1.15rem;color:#000}
+.pg-home .showcase .ticks li::before{content:"•";position:absolute;left:0;color:var(--gold);font-size:1.5rem;line-height:1.3}
+.pg-home .showcase img{box-shadow:0 30px 70px rgba(11,28,45,.2)}
+@media(max-width:768px){.pg-home .section{padding:4rem 0}}
+</style>
+@endpush
+
 @section('content')
 @if($banners->isNotEmpty())
 <section class="banner-carousel" data-banner-carousel aria-roledescription="carousel" aria-label="Featured offers">
@@ -36,6 +56,7 @@
 @endif
 <div class="perks"><ul class="wrap"><li>Free shipping across India</li><li>Cash on delivery</li><li>Plant-first formulation</li></ul></div>
 
+<div class="pg-home">
 <section class="section">
     <div class="wrap split">
         <div>
@@ -81,7 +102,7 @@
     </div>
 </section>
 
-<section class="section sand">
+<section class="section collection-band">
     <div class="wrap">
         <div class="center">
             <h2 class="caps">Our Wellness Collection</h2>
@@ -96,15 +117,15 @@
     </div>
 </section>
 
-<section class="section">
+<section class="section showcase">
     <div class="wrap split">
-        <img src="{{ asset('img/gift-set.webp') }}" alt="Ashvattha Classic box, bottle and cup" loading="lazy">
         <div>
             <h2 class="caps">Ashvattha Classic</h2>
             <p class="subline">A Sacred Leaf. A Modern Ritual.</p>
             <ul class="ticks"><li>Naturally calming</li><li>Traditionally respected</li><li>Designed for daily rituals</li></ul>
             <a class="btn btn-gold" href="{{ route('products') }}">Discover more</a>
         </div>
+        <img src="{{ asset('img/gift-set.webp') }}" alt="Ashvattha Classic box, bottle and cup" loading="lazy">
     </div>
 </section>
 
@@ -113,13 +134,14 @@
         <h2 class="caps">Your Daily Ritual</h2>
         <div class="rule"></div>
         <div class="three" style="margin-top:44px">
-            @foreach([['Morning Intention', 'Begin each day with a moment of stillness and a cup of Ashvattha™.'], ['Mindful Preparation', 'Slow down, prepare with care, and let the ritual draw your focus inward.'], ['Consistent Practice', 'Wellness unfolds over time. Commit to the practice, not the pressure.']] as [$title, $text])
+            @foreach([['Morning Intention', 'Begin each day with a moment of stillness and a cup of Ashvattha™.'], ['Mindful Preparation', 'Steep with care. Let the ritual slow you down, even for a moment.'], ['Consistent Practice', 'Wellness unfolds over time. Commit to the practice, not the pressure.']] as [$title, $text])
                 <div class="ritual-step"><span class="num">{{ $loop->iteration }}</span><h3>{{ $title }}</h3><p class="muted">{{ $text }}</p></div>
             @endforeach
         </div>
-        <p style="margin-top:44px"><a class="btn btn-line" href="{{ route('ritual') }}">Explore the ritual</a></p>
+        <p style="margin-top:44px"><a class="btn btn-line" href="{{ route('ritual') }}">Discover Ashvattha™</a></p>
     </div>
 </section>
+</div>
 @endsection
 
 @if($banners->count() > 1)

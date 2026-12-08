@@ -2,9 +2,11 @@
 @section('title', 'Security — AUSHVERA')
 
 @section('content')
-<section class="section">
-    <div class="wrap">
-        <div class="center"><p class="eyebrow">My account</p><h1>Security &amp; devices</h1><div class="rule"></div></div>
+<div class="account">
+    @include('partials.account-nav')
+    <div class="account-main">
+        <h1>Security &amp; devices</h1>
+        <p class="sub">Your sign-in protection and active devices</p>
         @include('partials.errors')
 
         <div class="panel">
@@ -74,5 +76,5 @@
             <p class="small muted">See something you do not recognise? Change your password on the <a href="{{ route('account') }}">account page</a>; every other device is signed out.</p>
         </div>
     </div>
-</section>
+</div>
 @endsection

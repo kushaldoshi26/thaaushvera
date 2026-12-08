@@ -2,12 +2,12 @@
 @section('title', 'Terms & Conditions — AUSHVERA')
 
 @section('content')
-<article class="section">
+<article class="section terms">
     <div class="narrow prose">
         <h1 class="center">Terms &amp; Conditions</h1>
         <div class="center"><div class="rule"></div></div>
 
-        <div>
+        <div class="intro">
             <p>Welcome to Aushvera GlobalBiz LLP ("Aushvera", "Company", "we", "our", "us").</p>
             <p>By accessing or using our website, purchasing our products, or engaging with us as a customer, retailer, distributor, or business partner, you agree to be bound by the following Terms & Conditions.</p>
             <p><strong>If you do not agree, please discontinue use of this website.</strong></p>

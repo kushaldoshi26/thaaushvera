@@ -2,11 +2,32 @@
 @section('title', 'My Account — AUSHVERA')
 
 @section('content')
-<section class="section">
-    <div class="wrap">
-        <div class="center"><p class="eyebrow">My account</p><h1>Hello, {{ $user->name }}</h1><div class="rule"></div></div>
+<div class="account">
+    @include('partials.account-nav')
+    <div class="account-main">
+        <h1>Profile Overview</h1>
+        <p class="sub">Manage your personal information and preferences</p>
         @include('partials.errors')
-        <div class="panel">
+        <div class="two" style="align-items:start">
+            <form class="panel" method="post" action="{{ route('account.update') }}">
+                @csrf @method('PUT')
+                <h3>Personal Information</h3>
+                <p class="small muted">{{ $user->email }}</p>
+                @foreach(['name' => 'Name', 'phone' => 'Mobile number', 'address' => 'Address', 'city' => 'City', 'state' => 'State', 'pincode' => 'PIN code'] as $field => $label)
+                    <div class="field"><label for="{{ $field }}">{{ $label }}</label><input id="{{ $field }}" name="{{ $field }}" value="{{ old($field, $user->$field) }}" @required($field === 'name')></div>
+                @endforeach
+                <button class="btn" type="submit">Save</button>
+            </form>
+                <form class="panel" method="post" action="{{ route('account.password') }}">
+                    @csrf @method('PUT')
+                    <h3>Change Password</h3>
+                    <div class="field"><label for="current_password">Current password</label><input id="current_password" type="password" name="current_password" autocomplete="current-password" required></div>
+                    <div class="field"><label for="password">New password</label><input id="password" type="password" name="password" autocomplete="new-password" minlength="12" required></div>
+                    <div class="field"><label for="password_confirmation">Repeat new password</label><input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" required></div>
+                    <button class="btn btn-line" type="submit">Update password</button>
+                </form>
+        </div>
+        <div class="panel" id="orders" style="margin-top:28px">
             <h3>My orders</h3>
             @if($orders->isEmpty())
                 <p class="muted">No orders yet. <a href="{{ route('products') }}">Start shopping</a></p>
@@ -27,30 +48,6 @@
                 </table></div>
             @endif
         </div>
-
-        <div class="two" style="margin-top:28px;align-items:start">
-            <form class="panel" method="post" action="{{ route('account.update') }}">
-                @csrf @method('PUT')
-                <h3 style="margin-bottom:14px">Profile</h3>
-                <p class="small muted">{{ $user->email }}</p>
-                @foreach(['name' => 'Name', 'phone' => 'Mobile number', 'address' => 'Address', 'city' => 'City', 'state' => 'State', 'pincode' => 'PIN code'] as $field => $label)
-                    <div class="field"><label for="{{ $field }}">{{ $label }}</label><input id="{{ $field }}" name="{{ $field }}" value="{{ old($field, $user->$field) }}" @required($field === 'name')></div>
-                @endforeach
-                <button class="btn" type="submit">Save</button>
-            </form>
-            <div>
-                <form class="panel" method="post" action="{{ route('account.password') }}">
-                    @csrf @method('PUT')
-                    <h3 style="margin-bottom:14px">Change password</h3>
-                    <div class="field"><label for="current_password">Current password</label><input id="current_password" type="password" name="current_password" autocomplete="current-password" required></div>
-                    <div class="field"><label for="password">New password</label><input id="password" type="password" name="password" autocomplete="new-password" minlength="12" required></div>
-                    <div class="field"><label for="password_confirmation">Repeat new password</label><input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" required></div>
-                    <button class="btn btn-line" type="submit">Update password</button>
-                </form>
-                <p style="margin-top:20px"><a class="btn btn-line btn-block" href="{{ route('security') }}">Security &amp; devices</a></p>
-                <form method="post" action="{{ route('logout') }}" style="margin-top:12px">@csrf<button class="btn btn-block" type="submit">Sign out</button></form>
-            </div>
-        </div>
     </div>
-</section>
+</div>
 @endsection

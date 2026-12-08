@@ -4,7 +4,7 @@
 @section('content')
 <section class="section">
     <div class="wrap">
-        <div class="center"><p class="eyebrow">Shop</p><h1>Our Products</h1><div class="rule"></div></div>
+        <h1 class="center title-classic" style="margin-bottom:32px">Our Products</h1>
         <form class="filters" method="get" action="{{ route('products') }}">
             <input type="search" name="search" value="{{ request('search') }}" placeholder="Search products" aria-label="Search products">
             @if($categories->isNotEmpty())

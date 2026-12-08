@@ -308,3 +308,33 @@ body.auth-page{background:#233041;align-items:center;justify-content:center;padd
 .auth-go{display:flex;align-items:center;justify-content:center;text-decoration:none}
 .auth-foot a.auth-go{color:#fff}
 .auth-card form .auth-link,.auth-link{background:none;border:0;color:#c3a462;cursor:pointer;font:600 .88rem var(--sans)}
+
+/* elements hidden by script must stay hidden even when a class sets display */
+[hidden]{display:none!important}
+
+/* shop and cart headings, as in the original design */
+.title-classic{font-family:'Playfair Display',serif;font-weight:600}
+
+/* terms, as in the original design */
+.terms h1{font-weight:300;font-size:clamp(2.2rem,4vw,3rem);letter-spacing:.04em;color:#1c1c1c}
+.terms h2{font-weight:400;color:#1c1c1c}
+.terms .intro{margin:8px 0 40px;padding:30px;background:rgba(198,164,92,.07);border-left:3px solid #c6a45c}
+
+/* account: sidebar and content card, as in the original profile page */
+.account{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;align-items:start;width:min(1360px,100% - 32px);margin:20px auto 40px}
+.account-side,.account-main{background:#fff;border:1px solid #ece5d8;border-radius:16px;box-shadow:0 12px 36px rgba(11,28,45,.05)}
+.account-side{padding:28px 14px;position:sticky;top:112px}
+.account-side .label{padding:0 14px 18px;margin-bottom:16px;border-bottom:1px solid #ece5d8;font-size:.72rem;font-weight:600;letter-spacing:.24em;text-transform:uppercase;color:#b8964c}
+.account-side a,.account-side button{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border:0;border-left:3px solid transparent;background:none;font:500 1.05rem var(--serif);color:#2b2b30;text-decoration:none;text-align:left;cursor:pointer}
+.account-side a:hover,.account-side button:hover,.account-side a.is-active{background:rgba(184,150,76,.09);border-left-color:#b8964c}
+.account-side form{margin-top:18px;padding-top:18px;border-top:1px solid #ece5d8}
+.account-side svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.account-main{padding:clamp(20px,3.4vw,44px)}
+.account-main h1{font-family:'Playfair Display',serif;font-size:clamp(1.7rem,3vw,2.2rem)}
+.account-main .sub{margin:4px 0 28px;font-family:var(--serif);font-size:1.1rem;color:var(--muted)}
+.account-main .panel{background:#fbf9f5;scroll-margin-top:112px}
+.account-main .panel h3{font:italic 500 1.3rem 'Playfair Display',serif;color:#b8964c;padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid #ece5d8}
+@media(max-width:860px){
+  .account{grid-template-columns:minmax(0,1fr)}
+  .account-side{position:static;padding:18px 10px}
+}
