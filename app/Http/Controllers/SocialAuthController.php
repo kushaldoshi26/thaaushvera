@@ -2,144 +2,130 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use Illuminate\Http\Request;
-use Laravel\Socialite\Facades\Socialite;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 use App\Http\Traits\RecordsLoginHistory;
+use App\Models\SocialAccount;
+use App\Models\User;
+use App\Support\Security;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Laravel\Socialite\Facades\Socialite;
 
+/**
+ * Google / Facebook sign-in. Accounts are matched on the provider's user id, never silently
+ * on email, and signing in this way can never grant an admin role.
+ */
 class SocialAuthController extends Controller
 {
     use RecordsLoginHistory;
 
-    public function redirectToGoogle()
+    private const NAMES = ['google' => 'Google', 'facebook' => 'Facebook'];
+
+    public function redirect(Request $request, string $provider)
     {
-        $clientId = config('services.google.client_id');
-        $clientSecret = config('services.google.client_secret');
-
-        if (!$clientId || !$clientSecret || $clientId === 'your-google-client-id' || $clientSecret === 'your-google-client-secret') {
-            \Illuminate\Support\Facades\Log::error('Google login attempted but credentials are not configured.');
-            return redirect()->route('login')->with('error', 'Google login is not configured. Please use email and password.');
+        if (!$this->configured($provider)) {
+            return redirect()->route(Auth::check() ? 'security' : 'login')
+                ->with('error', self::NAMES[$provider] . ' login is not configured yet. Please use email and password.');
         }
+        $request->session()->forget('oauth_link');
 
-        return Socialite::driver('google')->redirect();
+        return $this->driver($provider)->redirect();
     }
 
-    public function handleGoogleCallback()
+    /** Signed-in user connects a provider from the security page. */
+    public function link(Request $request, string $provider)
     {
+        $response = $this->redirect($request, $provider);
+        if ($this->configured($provider)) {
+            $request->session()->put('oauth_link', $request->user()->id);
+        }
+
+        return $response;
+    }
+
+    public function callback(Request $request, string $provider)
+    {
+        $name = self::NAMES[$provider];
+        $linking = $request->session()->pull('oauth_link');
+
+        if ($request->has('error')) {
+            return redirect()->route(Auth::check() ? 'security' : 'login')->with('error', "$name sign-in was cancelled.");
+        }
+
         try {
-            $socialUser = Socialite::driver('google')->user();
+            $social = $this->driver($provider)->user();
+        } catch (\Throwable $e) {
+            Log::warning("$name callback failed: " . get_class($e));
 
-            $user = User::where('email', $socialUser->getEmail())->first();
+            return redirect()->route('login')->with('error', "$name login failed. Please try again.");
+        }
 
-            if (!$user) {
-                // Auto-assign super_admin role to main admin email
-                $role = ($socialUser->getEmail() === 'kushaldoshi26@gmail.com') ? 'super_admin' : 'user';
-                
-                $user = User::create([
-                    'name' => $socialUser->getName(),
-                    'email' => $socialUser->getEmail(),
-                    'password' => Hash::make(Str::random(16)),
-                    'oauth_provider' => 'google',
-                    'oauth_id' => $socialUser->getId(),
-                    'role' => $role,
-                    'is_active' => true,
-                    'is_deletable' => ($socialUser->getEmail() === 'kushaldoshi26@gmail.com') ? false : true,
-                    'last_login_at' => now(),
-                ]);
+        $id = (string) $social->getId();
+        $email = strtolower((string) $social->getEmail());
+        $account = SocialAccount::where('provider', $provider)->where('provider_id', $id)->first();
 
-                // Initialize cart for the new user
-                try { $user->cart()->create(); } catch (\Exception $e) {}
-            } else {
-                $updateData = [
-                    'oauth_provider' => 'google',
-                    'oauth_id' => $socialUser->getId(),
-                    'last_login_at' => now(),
-                ];
-                
-                // Ensure main admin always has super_admin role
-                if ($user->email === 'kushaldoshi26@gmail.com' && $user->role !== 'super_admin') {
-                    $updateData['role'] = 'super_admin';
-                    $updateData['is_deletable'] = false;
+        if (Auth::check()) {
+            if ($linking !== Auth::id()) {
+                return redirect()->route('account');
+            }
+            if ($account && $account->user_id !== Auth::id()) {
+                return redirect()->route('security')->with('error', "That $name account is connected to another user.");
+            }
+            SocialAccount::updateOrCreate(['user_id' => Auth::id(), 'provider' => $provider], ['provider_id' => $id]);
+            Security::record('social_linked', "$name connected", Auth::user());
+
+            return redirect()->route('security')->with('status', "$name connected.");
+        }
+
+        if ($account) {
+            $user = $account->user;
+        } else {
+            $verified = $provider === 'google' && filter_var($social->user['email_verified'] ?? $social->user['verified_email'] ?? false, FILTER_VALIDATE_BOOLEAN);
+
+            if (!$email || ($provider === 'google' && !$verified)) {
+                return redirect()->route('login')->with('error', "$name did not share a verified email address. Please sign up with email instead.");
+            }
+            if (User::whereRaw('LOWER(email) = ?', [$email])->exists()) {
+                return redirect()->route('login')->with('error', "An account with this email already exists. Sign in with your password, then connect $name under Security.");
+            }
+
+            $user = DB::transaction(function () use ($social, $email, $verified, $provider, $id) {
+                $user = User::create(['name' => $social->getName() ?: Str::before($email, '@'), 'email' => $email, 'password' => Str::random(48), 'role' => 'user', 'is_active' => true]);
+                if ($verified) {
+                    $user->markEmailAsVerified();
                 }
-                
-                $user->update($updateData);
-            }
+                $user->socialAccounts()->create(['provider' => $provider, 'provider_id' => $id]);
 
-            Auth::login($user);
-            $this->recordLoginHistory($user->id, 'google');
-            
-            // Redirect admins to admin panel, users to profile
-            if (in_array($user->role, ['admin', 'super_admin'])) {
-                return redirect()->route('admin.dashboard');
-            }
-            return redirect()->intended(route('account'));
-
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Google callback error: ' . $e->getMessage(), [
-                'exception' => $e,
-            ]);
-            return redirect()->route('login')->with('error', 'Google login failed. Please try again.');
+                return $user;
+            });
         }
+
+        if ($user->is_active === false) {
+            return redirect()->route('login')->with('error', 'This account is deactivated.');
+        }
+
+        Auth::login($user);
+        $request->session()->regenerate();
+        $user->update(['last_login_at' => now()]);
+        $this->recordLoginHistory($user->id, $provider);
+
+        return redirect()->intended($user->isStaff() ? route('admin.dashboard') : route('account'));
     }
 
-    public function redirectToFacebook()
+    private function driver(string $provider)
     {
-        $clientId = config('services.facebook.client_id');
-        $clientSecret = config('services.facebook.client_secret');
+        $driver = Socialite::driver($provider);
 
-        if (!$clientId || !$clientSecret || $clientId === 'your-facebook-client-id' || $clientSecret === 'your-facebook-client-secret') {
-            \Illuminate\Support\Facades\Log::error('Facebook login attempted but credentials are not configured.');
-            return redirect()->route('login')->with('error', 'Facebook login is not configured. Please use email and password.');
-        }
-
-        return Socialite::driver('facebook')->redirect();
+        return $provider === 'google' ? $driver->enablePKCE() : $driver;
     }
 
-    public function handleFacebookCallback()
+    private function configured(string $provider): bool
     {
-        try {
-            $socialUser = Socialite::driver('facebook')->user();
+        $id = (string) config("services.$provider.client_id");
+        $secret = (string) config("services.$provider.client_secret");
 
-            // Handle case where Facebook might not provide email
-            $email = $socialUser->getEmail();
-            if (!$email) {
-                return redirect()->route('login')->with('error', 'Facebook login requires email access. Please try again or use Google login.');
-            }
-
-            $user = User::where('email', $email)->first();
-
-            if (!$user) {
-                $user = User::create([
-                    'name' => $socialUser->getName(),
-                    'email' => $email,
-                    'password' => Hash::make(Str::random(16)),
-                    'oauth_provider' => 'facebook',
-                    'oauth_id' => $socialUser->getId(),
-                    'role' => 'user',
-                    'is_active' => true,
-                    'last_login_at' => now(),
-                ]);
-
-                // Initialize cart for the new user
-                $user->cart()->create();
-            } else {
-                $user->update([
-                    'oauth_provider' => 'facebook',
-                    'oauth_id' => $socialUser->getId(),
-                    'last_login_at' => now(),
-                ]);
-            }
-
-            Auth::login($user);
-            $this->recordLoginHistory($user->id, 'facebook');
-            return redirect()->intended(in_array($user->role, ['admin', 'super_admin']) ? route('admin.dashboard') : route('account'));
-
-        } catch (\Exception $e) {
-            \Illuminate\Support\Facades\Log::error('Facebook callback error: ' . $e->getMessage());
-            return redirect()->route('login')->with('error', 'Facebook login failed. Please try again.');
-        }
+        return $id !== '' && $secret !== '' && !str_starts_with($id, 'your-') && !str_starts_with($secret, 'your-');
     }
 }

@@ -8,6 +8,7 @@
     @csrf
     <input type="email" name="email" value="{{ old('email') }}" placeholder="Email Address" aria-label="Email address" autocomplete="email" required>
     <input type="password" name="password" placeholder="Password" aria-label="Password" autocomplete="current-password" required>
+    <label class="auth-check"><input type="checkbox" name="remember" value="1"> Remember me for 7 days</label>
     <button class="auth-btn" type="submit">Sign In</button>
 </form>
 @include('partials.social-login')

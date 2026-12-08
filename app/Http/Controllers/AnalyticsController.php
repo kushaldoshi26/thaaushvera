@@ -68,74 +68,46 @@ class AnalyticsController extends Controller
         return response()->json(['sales_data' => $data, 'period' => $period]);
     }
 
+    /** Build a CSV download. Cells that a spreadsheet would run as a formula are defused. */
+    private function csv(string $name, array $header, iterable $rows)
+    {
+        $out = fopen('php://temp', 'r+');
+        fputcsv($out, $header);
+        foreach ($rows as $row) {
+            fputcsv($out, array_map(fn ($v) => is_string($v) && preg_match('/^[=+\-@\t\r]/', $v) ? "'" . $v : $v, $row));
+        }
+        rewind($out);
+
+        return response(stream_get_contents($out))
+            ->header('Content-Type', 'text/csv')
+            ->header('Content-Disposition', 'attachment; filename="' . $name . '_' . date('Y-m-d') . '.csv"');
+    }
+
     public function exportOrders(Request $request)
     {
-        $orders = Order::with('user')->orderBy('created_at', 'desc')->get();
-
-        $csv = "Order ID,Customer Name,Email,Total Amount,Status,Payment Status,Created At\n";
-        
-        foreach ($orders as $order) {
-            $csv .= sprintf(
-                "%d,%s,%s,%.2f,%s,%s,%s\n",
-                $order->id,
-                $order->user->name ?? 'Guest',
-                $order->user->email ?? '',
-                $order->total_amount,
-                $order->status,
-                $order->payment_status ?? 'pending',
-                $order->created_at->format('Y-m-d H:i:s')
-            );
-        }
-
-        return response($csv)
-            ->header('Content-Type', 'text/csv')
-            ->header('Content-Disposition', 'attachment; filename="orders_' . date('Y-m-d') . '.csv"');
+        return $this->csv('orders', ['Order ID', 'Customer Name', 'Email', 'Total Amount', 'Status', 'Payment Status', 'Created At'],
+            Order::with('user')->orderBy('created_at', 'desc')->get()->map(fn ($o) => [
+                $o->id, $o->user->name ?? 'Guest', $o->user->email ?? '', number_format((float) $o->total_amount, 2, '.', ''),
+                $o->status, $o->payment_status ?? 'pending', $o->created_at->format('Y-m-d H:i:s'),
+            ]));
     }
 
     public function exportUsers()
     {
-        $users = User::where('role', 'user')->orderBy('created_at', 'desc')->get();
+        \App\Support\Security::record('customers_exported', 'Customer list downloaded');
 
-        $csv = "ID,Name,Email,Phone,City,Joined Date\n";
-        
-        foreach ($users as $user) {
-            $csv .= sprintf(
-                "%d,%s,%s,%s,%s,%s\n",
-                $user->id,
-                $user->name,
-                $user->email,
-                $user->phone ?? '',
-                $user->city ?? '',
-                $user->created_at->format('Y-m-d')
-            );
-        }
-
-        return response($csv)
-            ->header('Content-Type', 'text/csv')
-            ->header('Content-Disposition', 'attachment; filename="users_' . date('Y-m-d') . '.csv"');
+        return $this->csv('users', ['ID', 'Name', 'Email', 'Phone', 'City', 'Joined Date'],
+            User::where('role', 'user')->orderBy('created_at', 'desc')->get()->map(fn ($u) => [
+                $u->id, $u->name, $u->email, $u->phone ?? '', $u->city ?? '', $u->created_at->format('Y-m-d'),
+            ]));
     }
 
     public function exportProducts()
     {
-        $products = Product::orderBy('name')->get();
-
-        $csv = "ID,Name,Category,Price,Stock,Status\n";
-        
-        foreach ($products as $product) {
-            $status = $product->stock == 0 ? 'Out of Stock' : ($product->stock < 10 ? 'Low Stock' : 'In Stock');
-            $csv .= sprintf(
-                "%d,%s,%s,%.2f,%d,%s\n",
-                $product->id,
-                $product->name,
-                $product->category ?? 'Uncategorized',
-                $product->price,
-                $product->stock,
-                $status
-            );
-        }
-
-        return response($csv)
-            ->header('Content-Type', 'text/csv')
-            ->header('Content-Disposition', 'attachment; filename="products_' . date('Y-m-d') . '.csv"');
+        return $this->csv('products', ['ID', 'Name', 'Category', 'Price', 'Stock', 'Status'],
+            Product::with('category')->orderBy('name')->get()->map(fn ($p) => [
+                $p->id, $p->name, $p->getRelationValue('category')?->name ?? 'Uncategorized', number_format((float) $p->price, 2, '.', ''), (int) $p->stock,
+                $p->stock == 0 ? 'Out of Stock' : ($p->stock < 10 ? 'Low Stock' : 'In Stock'),
+            ]));
     }
 }

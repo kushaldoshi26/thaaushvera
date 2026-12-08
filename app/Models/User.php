@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -16,7 +16,7 @@ use Laravel\Sanctum\HasApiTokens;
  * @property \App\Models\Cart $cart
  * @property \Illuminate\Database\Eloquent\Collection|\App\Models\Order[] $orders
  */
-class User extends Authenticatable
+class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable, HasApiTokens;
@@ -82,6 +82,9 @@ class User extends Authenticatable
     protected $hidden = [
         'password',
         'remember_token',
+        'two_factor_secret',
+        'two_factor_recovery_codes',
+        'two_factor_last_step',
     ];
 
     /**
@@ -97,6 +100,11 @@ class User extends Authenticatable
             'is_active'         => 'boolean',
             'is_deletable'      => 'boolean',
             'last_login_at'     => 'datetime',
+            'two_factor_enabled' => 'boolean',
+            'two_factor_secret' => 'encrypted',
+            'two_factor_recovery_codes' => 'array',
+            'two_factor_verified_at' => 'datetime',
+            'remember_expires_at' => 'datetime',
         ];
     }
 
@@ -128,6 +136,22 @@ class User extends Authenticatable
         } catch (\Exception $e) {
             return $this->hasOne(UserSubscription::class)->whereRaw('1 = 0'); // empty result
         }
+    }
+
+    public function socialAccounts()
+    {
+        return $this->hasMany(SocialAccount::class);
+    }
+
+    public function authSessions()
+    {
+        return $this->hasMany(AuthSession::class);
+    }
+
+    /** Anyone who can open the admin panel. */
+    public function isStaff(): bool
+    {
+        return in_array($this->role, ['admin', 'super_admin'], true);
     }
 
     // role helpers

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Services\Razorpay;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
@@ -31,7 +32,7 @@ class PaymentController extends Controller
             }
 
             $payload = json_decode($webhookBody, true);
-            $event = $payload['event'];
+            $event = $payload['event'] ?? '';
 
             // Handle different webhook events
             switch ($event) {
@@ -41,10 +42,6 @@ class PaymentController extends Controller
 
                 case 'payment.failed':
                     $this->handlePaymentFailed($payload['payload']['payment']['entity']);
-                    break;
-
-                case 'order.paid':
-                    $this->handleOrderPaid($payload['payload']['order']['entity']);
                     break;
 
                 default:
@@ -61,43 +58,24 @@ class PaymentController extends Controller
         }
     }
 
-    private function handlePaymentCaptured($payment)
+    private function orderFor(array $payment): ?Order
     {
-        $orderId = $payment['notes']['order_id'] ?? null;
-        
-        if ($orderId) {
-            $order = Order::find($orderId);
-            if ($order) {
-                $order->update([
-                    'payment_status' => 'paid',
-                    'transaction_id' => $payment['id'],
-                    'status' => 'processing'
-                ]);
-                
-                Log::info('Payment captured via webhook', ['order_id' => $orderId]);
-            }
+        // Matched on the Razorpay order id we stored, not on editable "notes".
+        return empty($payment['order_id']) ? null : Order::where('razorpay_order_id', $payment['order_id'])->first();
+    }
+
+    private function handlePaymentCaptured(array $payment): void
+    {
+        if ($order = $this->orderFor($payment)) {
+            app(Razorpay::class)->settle($order, $payment);
         }
     }
 
-    private function handlePaymentFailed($payment)
+    private function handlePaymentFailed(array $payment): void
     {
-        $orderId = $payment['notes']['order_id'] ?? null;
-        
-        if ($orderId) {
-            $order = Order::find($orderId);
-            if ($order) {
-                // The customer can retry, so the order stays open.
-                if ($order->payment_status !== 'paid') {
-                    $order->update(['payment_status' => 'failed']);
-                }
-
-                Log::info('Payment failed via webhook', ['order_id' => $orderId]);
-            }
+        // The customer can retry, so the order stays open. A late "failed" never undoes "paid".
+        if ($order = $this->orderFor($payment)) {
+            Order::whereKey($order->id)->where('payment_status', 'pending')->update(['payment_status' => 'failed']);
         }
-    }
-
-    private function handleOrderPaid($orderData)
-    {
-        Log::info('Order paid webhook received', ['order_data' => $orderData]);
     }
 }

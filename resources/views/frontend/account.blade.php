@@ -43,11 +43,12 @@
                     @csrf @method('PUT')
                     <h3 style="margin-bottom:14px">Change password</h3>
                     <div class="field"><label for="current_password">Current password</label><input id="current_password" type="password" name="current_password" autocomplete="current-password" required></div>
-                    <div class="field"><label for="password">New password</label><input id="password" type="password" name="password" autocomplete="new-password" minlength="8" required></div>
+                    <div class="field"><label for="password">New password</label><input id="password" type="password" name="password" autocomplete="new-password" minlength="12" required></div>
                     <div class="field"><label for="password_confirmation">Repeat new password</label><input id="password_confirmation" type="password" name="password_confirmation" autocomplete="new-password" required></div>
                     <button class="btn btn-line" type="submit">Update password</button>
                 </form>
-                <form method="post" action="{{ route('logout') }}" style="margin-top:20px">@csrf<button class="btn btn-block" type="submit">Sign out</button></form>
+                <p style="margin-top:20px"><a class="btn btn-line btn-block" href="{{ route('security') }}">Security &amp; devices</a></p>
+                <form method="post" action="{{ route('logout') }}" style="margin-top:12px">@csrf<button class="btn btn-block" type="submit">Sign out</button></form>
             </div>
         </div>
     </div>

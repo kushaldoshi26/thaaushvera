@@ -68,7 +68,7 @@
         </div>
         <div class="reg-group">
           <label>Password <span>*</span></label>
-          <input type="password" id="regPassword" class="reg-input" required minlength="6" placeholder="Min 6 characters">
+          <input type="password" id="regPassword" class="reg-input" required minlength="15" maxlength="72" placeholder="Min 15 characters">
         </div>
       </div>
 
@@ -113,7 +113,7 @@ form.addEventListener('submit', async (e) => {
         name: document.getElementById('regName').value.trim(),
         email: document.getElementById('regEmail').value.trim(),
         password: document.getElementById('regPassword').value,
-        admin_role: level === 'super' ? 'super_admin' : 'manager',
+        admin_role: level === 'super' ? 'super_admin' : (level === 'staff' ? 'support' : 'manager'),
         role: levelMap[level] || 'admin'
     };
 

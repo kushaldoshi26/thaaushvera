@@ -36,8 +36,10 @@ return [
     ],
 
     'razorpay' => [
-        'key' => env('RAZORPAY_KEY'),
-        'secret' => env('RAZORPAY_SECRET'),
+        // Online payment stays off until it is switched on deliberately.
+        'enabled' => (bool) env('RAZORPAY_ENABLED', false),
+        'key' => env('RAZORPAY_KEY_ID') ?: env('RAZORPAY_KEY'),
+        'secret' => env('RAZORPAY_KEY_SECRET') ?: env('RAZORPAY_SECRET'),
         'webhook_secret' => env('RAZORPAY_WEBHOOK_SECRET'),
     ],
 

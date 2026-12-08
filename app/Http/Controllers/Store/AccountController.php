@@ -6,12 +6,15 @@ use App\Http\Controllers\Controller;
 use App\Http\Traits\RecordsLoginHistory;
 use App\Mail\OtpMail;
 use App\Models\User;
+use App\Services\SessionSecurity;
+use App\Support\Security;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Validation\ValidationException;
 
 /** Sign in, sign up, password reset and the customer's account page. */
@@ -26,26 +29,66 @@ class AccountController extends Controller
 
     public function login(Request $request)
     {
-        $data = $request->validate(['email' => 'required|email', 'password' => 'required|string']);
+        $data = $request->validate(['email' => 'required|email|max:255', 'password' => 'required|string|max:200']);
+        $email = strtolower(trim($data['email']));
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
+        $staff = (bool) $user?->isStaff();
 
-        if (!Auth::attempt(['email' => strtolower($data['email']), 'password' => $data['password']], $request->boolean('remember'))
-            && !Auth::attempt($data, $request->boolean('remember'))) {
+        // Short windows only, so nobody can lock a real customer out for long.
+        $limits = [
+            "login|$email|{$request->ip()}" => [config($staff ? 'security.admin.login_attempts_per_minute' : 'security.customer.login_attempts_per_minute'), 60],
+            "login-pair|$email|{$request->ip()}" => [$staff ? 9 : 15, 900],
+            "login-account|$email" => [$staff ? 15 : 30, 3600],
+            "login-ip|{$request->ip()}" => [30, 60],
+        ];
+
+        foreach ($limits as $key => [$max]) {
+            if (RateLimiter::tooManyAttempts($key, $max)) {
+                $wait = RateLimiter::availableIn($key);
+                Security::record('login_blocked', 'Sign-in rate limit reached', $user, ['email' => $email]);
+
+                return response()->view('errors.429', ['wait' => $wait], 429)->header('Retry-After', (string) $wait);
+            }
+        }
+
+        // Hash check even for unknown emails, so response time does not reveal who has an account.
+        $valid = Hash::check($data['password'], $user->password ?? self::dummyHash());
+
+        if (!$user || !$valid || $user->is_active === false) {
+            foreach ($limits as $key => [, $seconds]) {
+                RateLimiter::hit($key, $seconds);
+            }
+            Security::record('login_failed', 'Failed sign-in', $user, ['email' => $email]);
+            if ($staff && RateLimiter::attempts("login|$email|{$request->ip()}") === 3) {
+                Security::notify($user, 'Several failed sign-in attempts were made on your admin account.');
+            }
             throw ValidationException::withMessages(['email' => 'Email or password is incorrect.']);
         }
 
-        $user = Auth::user();
-        $isAdmin = in_array($user->role, ['admin', 'super_admin'], true);
+        RateLimiter::clear("login|$email|{$request->ip()}");
+        RateLimiter::clear("login-pair|$email|{$request->ip()}");
 
-        if ($isAdmin && $user->is_active === false) {
-            Auth::logout();
-            throw ValidationException::withMessages(['email' => 'This account is deactivated.']);
+        $remember = $request->boolean('remember') && !$staff;
+        $days = config('security.customer.remember_days');
+        if ($remember) {
+            $user->forceFill(['remember_expires_at' => now()->addDays($days)])->save();
         }
-
+        $guard = Auth::guard('web');
+        $guard->setRememberDuration($days * 1440);
+        $guard->login($user, $remember);
         $request->session()->regenerate();
+
         $user->update(['last_login_at' => now()]);
         $this->recordLoginHistory($user->id, 'email');
 
-        return redirect()->intended($isAdmin ? route('admin.dashboard') : route('account'));
+        return redirect()->intended($staff ? route('admin.dashboard') : route('account'));
+    }
+
+    private static function dummyHash(): string
+    {
+        static $hash;
+
+        return $hash ??= Hash::make('not-a-real-password');
     }
 
     public function showRegister()
@@ -55,24 +98,39 @@ class AccountController extends Controller
 
     public function register(Request $request)
     {
+        $request->merge(['email' => strtolower(trim((string) $request->input('email')))]);
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
             'phone' => 'nullable|string|max:20',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => Security::passwordRules(),
+            // Hidden field that only bots fill in.
+            'website' => 'prohibited',
+            // Public sign-up can never choose these.
+            'role' => 'prohibited',
+            'admin_level' => 'prohibited',
+            'is_active' => 'prohibited',
+            'email_verified_at' => 'prohibited',
         ]);
-        $data['email'] = strtolower($data['email']);
 
-        $user = User::create($data + ['role' => 'user']);
+        $user = User::create($data + ['role' => 'user', 'is_active' => true]);
         Auth::login($user);
         $request->session()->regenerate();
         $this->recordLoginHistory($user->id, 'email');
+        try {
+            $user->sendEmailVerificationNotification();
+        } catch (\Throwable $e) {
+            Log::error('Verification mail failed: ' . $e->getMessage());
+        }
 
         return redirect()->intended(route('account'))->with('status', 'Welcome to Aushvera!');
     }
 
     public function logout(Request $request)
     {
+        if ($user = $request->user()) {
+            app(SessionSecurity::class)->current($user)?->update(['revoked_at' => now()]);
+        }
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -89,9 +147,9 @@ class AccountController extends Controller
     {
         $email = strtolower($request->validate(['email' => 'required|email'])['email']);
 
-        if (User::where('email', $email)->exists()) {
+        if (User::whereRaw('LOWER(email) = ?', [$email])->exists()) {
             $code = (string) random_int(100000, 999999);
-            Cache::put("reset:{$email}", ['code' => Hash::make($code), 'tries' => 0], now()->addMinutes(15));
+            Cache::put("reset:{$email}", ['code' => Hash::make($code), 'tries' => 0, 'expires' => now()->addMinutes(30)->getTimestamp()], now()->addMinutes(30));
             try {
                 Mail::to($email)->send(new OtpMail($code, 'reset'));
             } catch (\Throwable $e) {
@@ -108,28 +166,29 @@ class AccountController extends Controller
         return view('auth.reset', ['email' => $request->query('email')]);
     }
 
-    public function reset(Request $request)
+    public function reset(Request $request, SessionSecurity $sessions)
     {
-        $data = $request->validate([
-            'email' => 'required|email',
-            'code' => 'required|digits:6',
-            'password' => 'required|string|min:8|confirmed',
-        ]);
-        $key = 'reset:' . strtolower($data['email']);
+        $data = $request->validate(['email' => 'required|email', 'code' => 'required|digits:6']);
+        $email = strtolower($data['email']);
+        $key = 'reset:' . $email;
         $entry = Cache::get($key);
-        $user = User::whereRaw('LOWER(email) = ?', [strtolower($data['email'])])->first();
+        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
-        if (!$entry || !$user || $entry['tries'] >= 5 || !Hash::check($data['code'], $entry['code'])) {
+        if (!$entry || !$user || $entry['tries'] >= 5 || $entry['expires'] < now()->getTimestamp() || !Hash::check($data['code'], $entry['code'])) {
             if ($entry) {
                 $entry['tries']++;
-                Cache::put($key, $entry, now()->addMinutes(15));
+                // Wrong guesses never extend the original expiry.
+                Cache::put($key, $entry, max(1, $entry['expires'] - now()->getTimestamp()));
             }
             throw ValidationException::withMessages(['code' => 'The code is wrong or has expired.']);
         }
 
-        $user->update(['password' => $data['password']]);
-        $user->tokens()->delete();
+        $password = $request->validate(['password' => Security::passwordRules($user->isStaff())])['password'];
+        $user->forceFill(['password' => $password, 'email_verified_at' => $user->email_verified_at ?? now()])->save();
+        $sessions->revokeAll($user);
         Cache::forget($key);
+        Security::record('password_reset', 'Password reset with email code', $user);
+        Security::notify($user, 'Your password was reset.');
 
         return redirect()->route('login')->with('status', 'Password changed. Please sign in.');
     }
@@ -156,14 +215,19 @@ class AccountController extends Controller
         return back()->with('status', 'Profile saved.');
     }
 
-    public function password(Request $request)
+    public function password(Request $request, SessionSecurity $sessions)
     {
+        $user = $request->user();
         $data = $request->validate([
             'current_password' => 'required|current_password',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => Security::passwordRules($user->isStaff()),
         ]);
-        $request->user()->update(['password' => $data['password']]);
+        $user->update(['password' => $data['password']]);
+        $sessions->revokeAll($user, $sessions->current($user)?->id);
+        $request->session()->regenerate();
+        Security::record('password_changed', 'Password changed', $user);
+        Security::notify($user, 'Your password was changed. Other devices were signed out.');
 
-        return back()->with('status', 'Password changed.');
+        return back()->with('status', 'Password changed. Other devices have been signed out.');
     }
 }

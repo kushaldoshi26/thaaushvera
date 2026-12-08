@@ -15,7 +15,7 @@ class AdminRegisterController extends Controller
             $validated = $request->validate([
                 'name' => 'required|string|max:255',
                 'email' => 'required|email|unique:users,email',
-                'password' => 'required|string|min:6',
+                'password' => \App\Support\Security::passwordRules(true, false),
                 'admin_role' => 'required|in:super_admin,manager,support',
                 'role' => 'sometimes|in:admin,super_admin',
             ]);
@@ -45,6 +45,8 @@ class AdminRegisterController extends Controller
                 'is_active' => true,
             ]);
 
+            \App\Support\Security::record('admin_created', "Created admin account #{$user->id} ({$user->role})");
+
             return response()->json([
                 'success' => true,
                 'message' => 'Admin account created successfully',
@@ -68,7 +70,7 @@ class AdminRegisterController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Registration failed: ' . $e->getMessage(),
+                'message' => 'Registration failed. Please try again.',
             ], 500);
         }
     }

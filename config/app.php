@@ -59,6 +59,7 @@ return [
     'super_admin' => [
         'email' => env('SUPER_ADMIN_EMAIL'),
         'password' => env('SUPER_ADMIN_PASSWORD'),
+        'reset_mfa' => (bool) env('SUPER_ADMIN_RESET_MFA', false),
     ],
     'support_email' => env('SUPPORT_EMAIL', 'support@aushvera.com'),
     'contact_form_email' => env('CONTACT_FORM_EMAIL', 'contact@aushvera.com'),

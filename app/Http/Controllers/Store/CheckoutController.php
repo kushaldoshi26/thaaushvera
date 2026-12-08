@@ -7,8 +7,8 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\Review;
 use App\Services\OrderService;
+use App\Services\Razorpay;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 class CheckoutController extends Controller
@@ -19,7 +19,7 @@ class CheckoutController extends Controller
 
     public static function onlinePaymentEnabled(): bool
     {
-        return config('services.razorpay.key') && config('services.razorpay.secret');
+        return Razorpay::enabled();
     }
 
     public function quote(Request $request)
@@ -86,7 +86,7 @@ class CheckoutController extends Controller
             && $order->status !== 'cancelled' && self::onlinePaymentEnabled();
 
         if ($needsPayment) {
-            $razorpayOrderId = $order->razorpay_order_id ?: $this->createRazorpayOrder($order);
+            $razorpayOrderId = $order->razorpay_order_id ?: app(Razorpay::class)->createOrder($order);
         }
 
         return view('frontend.order', [
@@ -96,34 +96,10 @@ class CheckoutController extends Controller
         ]);
     }
 
-    private function createRazorpayOrder(Order $order): ?string
-    {
-        try {
-            $response = Http::withBasicAuth(config('services.razorpay.key'), config('services.razorpay.secret'))
-                ->timeout(15)
-                ->post('https://api.razorpay.com/v1/orders', [
-                    'amount' => (int) round($order->total_amount * 100),
-                    'currency' => 'INR',
-                    'receipt' => 'order_' . $order->id,
-                    'notes' => ['order_id' => $order->id],
-                ]);
-            if ($response->successful()) {
-                $order->update(['razorpay_order_id' => $response->json('id')]);
-
-                return $response->json('id');
-            }
-            Log::error('Razorpay order failed: ' . $response->body());
-        } catch (\Exception $e) {
-            Log::error('Razorpay order failed: ' . $e->getMessage());
-        }
-
-        return null;
-    }
-
-    public function verify(Request $request, Order $order)
+    public function verify(Request $request, Order $order, Razorpay $razorpay)
     {
         $this->own($request, $order);
-        $data = $request->validate(['razorpay_payment_id' => 'required|string', 'razorpay_signature' => 'required|string']);
+        $data = $request->validate(['razorpay_payment_id' => 'required|string|max:100', 'razorpay_signature' => 'required|string|max:200']);
 
         // The signature must match the Razorpay order created for THIS order.
         $expected = hash_hmac('sha256', $order->razorpay_order_id . '|' . $data['razorpay_payment_id'], (string) config('services.razorpay.secret'));
@@ -132,11 +108,14 @@ class CheckoutController extends Controller
             return back()->withErrors(['payment' => 'Payment could not be verified. If money was deducted, contact us.']);
         }
 
-        $order->update([
-            'payment_status' => 'paid',
-            'transaction_id' => $data['razorpay_payment_id'],
-            'status' => $order->status === 'pending' ? 'processing' : $order->status,
-        ]);
+        // Then ask Razorpay for the amount, currency and status.
+        $payment = $razorpay->payment($data['razorpay_payment_id']);
+        if (!$payment || ($payment['status'] ?? '') === 'authorized') {
+            return redirect()->route('orders.show', $order)->with('status', 'We are confirming your payment. Please do not pay again; this page will update shortly.');
+        }
+        if (!$razorpay->settle($order, $payment)) {
+            return back()->withErrors(['payment' => 'Payment could not be verified. If money was deducted, contact us.']);
+        }
 
         return redirect()->route('orders.show', $order)->with('status', 'Payment received. Thank you!');
     }

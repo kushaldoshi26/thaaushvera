@@ -16,8 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         // Trust Render's reverse proxy for HTTPS detection
         $middleware->trustProxies(at: '*');
         $middleware->redirectUsersTo('/profile');
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
+        $middleware->web(append: [\App\Http\Middleware\SecureSession::class]);
         $middleware->alias([
             'admin' => \App\Http\Middleware\AdminMiddleware::class,
+            'recent' => \App\Http\Middleware\RecentAuth::class,
+            'verified.maybe' => \App\Http\Middleware\VerifiedIfRequired::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -77,7 +77,7 @@ class BugFixTest extends TestCase
         $super = $this->admin();
         foreach (['manager' => ['manager', 'admin'], 'support' => ['staff', 'admin'], 'super_admin' => ['super', 'super_admin']] as $role => [$level, $dbRole]) {
             $this->actingAs($super)->postJson('/api/admin/admins', [
-                'name' => ucfirst($role), 'email' => "$role@example.com", 'password' => 'secret123', 'admin_role' => $role,
+                'name' => ucfirst($role), 'email' => "$role@example.com", 'password' => 'long-admin-passphrase-1', 'admin_role' => $role,
             ])->assertCreated();
 
             $user = User::where('email', "$role@example.com")->first();

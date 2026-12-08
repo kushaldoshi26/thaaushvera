@@ -29,6 +29,9 @@ class AdminMiddleware
         'admin/inventory',
         'admin/activity-logs',
         'admin/analytics',
+        'admin/export',
+        'admin/login-history',
+        'admin/email',
     ];
 
     public function handle(Request $request, Closure $next)

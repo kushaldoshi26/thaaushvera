@@ -12,7 +12,6 @@ use App\Http\Controllers\AdminManagementController;
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\AdminRegisterController;
 use App\Http\Controllers\InventoryController;
-use App\Http\Controllers\AdminPasswordGeneratorController;
 
 
 
@@ -20,8 +19,8 @@ use App\Http\Controllers\AdminPasswordGeneratorController;
 Route::get('/banners', [BannerController::class, 'publicIndex']);
 
 // Customer sign-in, cart and checkout use the session-based routes in web.php.
-Route::middleware(['web', 'auth:sanctum,web', 'admin'])->group(function () {
-    Route::post('/admin/register', [AdminRegisterController::class, 'register']);
+Route::middleware(['web', 'auth:web', 'admin'])->group(function () {
+    Route::post('/admin/register', [AdminRegisterController::class, 'register'])->middleware('recent');
 });
 
 // Public product routes
@@ -33,14 +32,14 @@ Route::get('/products/{id}/reviews', [ReviewController::class, 'getProductReview
 Route::get('/categories', [CategoryController::class, 'index']);
 
 // Protected admin routes (require session or token + admin role)
-Route::middleware(['web', 'auth:sanctum,web', 'admin'])->prefix('admin')->group(function () {
+Route::middleware(['web', 'auth:web', 'admin'])->prefix('admin')->group(function () {
     Route::get('/dashboard', [AdminController::class, 'dashboard']);
 
     // User management
     Route::get('/users', [AdminController::class, 'users']);
     Route::get('/users/{id}', [AdminController::class, 'getUser']);
     Route::put('/users/{id}', [AdminController::class, 'updateUser']);
-    Route::delete('/users/{id}', [AdminController::class, 'deleteUser']);
+    Route::delete('/users/{id}', [AdminController::class, 'deleteUser'])->middleware('recent');
 
     // Product management (the admin read includes hidden products)
     Route::get('/products/{id}', [ProductController::class, 'adminShow'])->whereNumber('id');
@@ -78,7 +77,7 @@ Route::middleware(['web', 'auth:sanctum,web', 'admin'])->prefix('admin')->group(
     Route::post('/user-subscriptions/{id}/extend', [\App\Http\Controllers\UserSubscriptionController::class, 'adminExtend']);
 
     // Admin Management (Super Admin only)
-    Route::prefix('admins')->group(function () {
+    Route::prefix('admins')->middleware('recent')->group(function () {
         Route::get('/', [AdminManagementController::class, 'index']);
         Route::post('/', [AdminManagementController::class, 'store']);
         Route::put('/{id}', [AdminManagementController::class, 'update']);
@@ -90,19 +89,11 @@ Route::middleware(['web', 'auth:sanctum,web', 'admin'])->prefix('admin')->group(
     // Activity Logs
     Route::get('/activity-logs', [AdminManagementController::class, 'activityLogs']);
     
-    // Admin Password Generator (Super Admin only)
-    Route::prefix('generator')->group(function () {
-        Route::post('/credentials', [AdminPasswordGeneratorController::class, 'generate']);
-        Route::post('/verify-2fa', [AdminPasswordGeneratorController::class, 'verify2FA']);
-        Route::get('/search-admin', [AdminPasswordGeneratorController::class, 'searchAdminId']);
-        Route::get('/export-credentials/{adminId}', [AdminPasswordGeneratorController::class, 'exportCredentials']);
-    });
-
     // Change Own Password
     Route::post('/change-password', [AdminManagementController::class, 'changeOwnPassword']);
 
     // Email Campaign (promotional broadcasts)
-    Route::post('/email/send-promo', [\App\Http\Controllers\EmailController::class, 'sendPromoEmail']);
+    Route::post('/email/send-promo', [\App\Http\Controllers\EmailController::class, 'sendPromoEmail'])->middleware('recent');
 
     // Analytics & Reports
     Route::get('/analytics/top-products', [AnalyticsController::class, 'topProducts']);
@@ -111,7 +102,7 @@ Route::middleware(['web', 'auth:sanctum,web', 'admin'])->prefix('admin')->group(
 
     // Export System
     Route::get('/export/orders', [AnalyticsController::class, 'exportOrders']);
-    Route::get('/export/users', [AnalyticsController::class, 'exportUsers']);
+    Route::get('/export/users', [AnalyticsController::class, 'exportUsers'])->middleware('recent');
     Route::get('/export/products', [AnalyticsController::class, 'exportProducts']);
 
     // Inventory Management

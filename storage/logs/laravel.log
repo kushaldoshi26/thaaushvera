@@ -747,3 +747,207 @@
 [2026-12-08 06:37:02] testing.WARNING: Checkout failed: Only 5 left of Ashvattha Classic.  
 [2026-12-08 06:38:43] testing.WARNING: Checkout failed: Only 5 left of Ashvattha Classic.  
 [2026-12-08 10:02:51] testing.WARNING: Checkout failed: Only 5 left of Ashvattha Classic.  
+[2026-12-08 10:08:00] testing.WARNING: Checkout failed: Only 5 left of Ashvattha Classic.  
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:36] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:38] testing.ERROR: Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() {"exception":"[object] (Symfony\\Component\\ErrorHandler\\Error\\FatalError(code: 0): Cannot redeclare Mockery_4_Mockery_3_Laravel_Socialite_SocialiteManager::mockery_init() at /home/claude/thaaushvera/vendor/mockery/mockery/library/Mockery/Loader/EvalLoader.php(30) : eval()'d code:977)
+[stacktrace]
+#0 {main}
+"} 
+[2026-12-08 10:08:43] testing.WARNING: Checkout failed: Only 5 left of Ashvattha Classic.  
+[2026-12-08 10:08:49] testing.ERROR: Webhook signature verification failed  
+[2026-12-08 10:08:49] testing.WARNING: Checkout failed: Only 5 left of Ashvattha Classic.  

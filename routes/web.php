@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Auth\MfaController;
+use App\Http\Controllers\Auth\SecurityController;
 use App\Http\Controllers\SocialAuthController;
 use App\Http\Controllers\Store\AccountController;
 use App\Http\Controllers\Store\CheckoutController;
@@ -37,19 +39,46 @@ Route::get('/media/{id}', function (int $id) {
 // ─── Sign in / sign up ────────────────────────────────────────────────────────
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AccountController::class, 'showLogin'])->name('login');
-    Route::post('/login', [AccountController::class, 'login'])->middleware('throttle:8,1');
+    Route::post('/login', [AccountController::class, 'login']);
     Route::get('/register', [AccountController::class, 'showRegister'])->name('register');
-    Route::post('/register', [AccountController::class, 'register'])->middleware('throttle:8,1');
+    Route::post('/register', [AccountController::class, 'register'])->middleware('throttle:register');
     Route::get('/forgot-password', [AccountController::class, 'showForgot'])->name('password.request');
-    Route::post('/forgot-password', [AccountController::class, 'sendCode'])->name('password.email')->middleware('throttle:3,10');
+    Route::post('/forgot-password', [AccountController::class, 'sendCode'])->name('password.email')->middleware('throttle:reset-request');
     Route::get('/reset-password', [AccountController::class, 'showReset'])->name('password.reset');
     Route::post('/reset-password', [AccountController::class, 'reset'])->name('password.update')->middleware('throttle:8,10');
 });
 
-Route::get('/auth/google', [SocialAuthController::class, 'redirectToGoogle'])->name('auth.google');
-Route::get('/auth/google/callback', [SocialAuthController::class, 'handleGoogleCallback'])->name('auth.google.callback');
-Route::get('/auth/facebook', [SocialAuthController::class, 'redirectToFacebook'])->name('auth.facebook');
-Route::get('/auth/facebook/callback', [SocialAuthController::class, 'handleFacebookCallback'])->name('auth.facebook.callback');
+Route::middleware('throttle:oauth')->whereIn('provider', ['google', 'facebook'])->group(function () {
+    Route::get('/auth/{provider}', [SocialAuthController::class, 'redirect'])->name('auth.redirect');
+    Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])->name('auth.callback');
+});
+
+// ─── Account security ─────────────────────────────────────────────────────────
+Route::middleware('auth')->group(function () {
+    Route::get('/two-step/setup', [MfaController::class, 'showSetup'])->name('mfa.setup');
+    Route::post('/two-step/setup', [MfaController::class, 'setup'])->name('mfa.enable');
+    Route::get('/two-step', [MfaController::class, 'showChallenge'])->name('mfa.challenge');
+    Route::post('/two-step', [MfaController::class, 'challenge'])->name('mfa.verify');
+
+    Route::get('/session/status', [SecurityController::class, 'status'])->name('session.status');
+    Route::post('/session/keep-alive', [SecurityController::class, 'keepAlive'])->name('session.keep');
+
+    Route::get('/confirm-password', [SecurityController::class, 'showConfirm'])->name('password.confirm');
+    Route::post('/confirm-password', [SecurityController::class, 'confirm']);
+
+    Route::get('/profile/security', [SecurityController::class, 'index'])->name('security');
+    Route::delete('/profile/sessions', [SecurityController::class, 'revokeOthers'])->name('sessions.others');
+    Route::delete('/profile/sessions/{session}', [SecurityController::class, 'revoke'])->whereNumber('session')->name('sessions.revoke');
+    Route::middleware('recent')->group(function () {
+        Route::post('/profile/two-step/recovery-codes', [MfaController::class, 'recovery'])->name('security.recovery');
+        Route::delete('/profile/two-step', [MfaController::class, 'disable'])->name('security.mfa.disable');
+        Route::post('/profile/connect/{provider}', [SocialAuthController::class, 'link'])->whereIn('provider', ['google', 'facebook'])->name('security.connect');
+    });
+
+    Route::get('/email/verify', [SecurityController::class, 'verifyNotice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [SecurityController::class, 'verify'])->middleware('signed')->name('verification.verify');
+    Route::post('/email/verification-notification', [SecurityController::class, 'resend'])->middleware('throttle:verify-resend')->name('verification.send');
+});
 
 // ─── Signed-in customers ──────────────────────────────────────────────────────
 Route::middleware('auth')->group(function () {
@@ -58,11 +87,11 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile', [AccountController::class, 'update'])->name('account.update');
     Route::put('/profile/password', [AccountController::class, 'password'])->name('account.password');
     Route::get('/checkout', [CheckoutController::class, 'show'])->name('checkout');
-    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store')->middleware('throttle:10,1');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store')->middleware(['verified.maybe', 'throttle:10,1']);
     Route::get('/orders/{order}', [CheckoutController::class, 'order'])->name('orders.show');
     Route::post('/orders/{order}/verify', [CheckoutController::class, 'verify'])->name('orders.verify');
     Route::post('/orders/{order}/cancel', [CheckoutController::class, 'cancel'])->name('orders.cancel');
-    Route::post('/products/{product}/reviews', [CheckoutController::class, 'review'])->name('reviews.store')->middleware('throttle:6,1');
+    Route::post('/products/{product}/reviews', [CheckoutController::class, 'review'])->name('reviews.store')->middleware(['verified.maybe', 'throttle:6,1']);
 });
 
 // ─── Admin ────────────────────────────────────────────────────────────────────

@@ -251,7 +251,11 @@
             }
         }
 
-        return originalFetch.call(this, input, init);
+        // 423 = this action needs the password again.
+        return originalFetch.call(this, input, init).then(function (response) {
+            if (response.status === 423) { window.location.href = '{{ route('password.confirm') }}'; }
+            return response;
+        });
     };
 
     ['auth_token', 'admin_token'].forEach(k => localStorage.removeItem(k));
@@ -278,5 +282,6 @@ window.esc = function (v) {
 </script>
 <script src="{{ asset('assets/js/api-config.js') }}"></script>
 @stack('scripts')
+@include('partials.session-warning')
 </body>
 </html>

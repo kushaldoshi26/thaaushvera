@@ -20,7 +20,7 @@ class StoreTest extends TestCase
 
     private function user(array $extra = []): User
     {
-        return User::create($extra + ['name' => 'Test', 'email' => 'u' . uniqid() . '@example.com', 'password' => 'secret123', 'role' => 'user', 'is_active' => true]);
+        return User::create($extra + ['name' => 'Test', 'email' => 'u' . uniqid() . '@example.com', 'password' => 'long-test-passphrase-1', 'role' => 'user', 'is_active' => true]);
     }
 
     private function checkout(User $user, array $extra = [])
@@ -44,10 +44,10 @@ class StoreTest extends TestCase
 
     public function test_register_login_and_profile(): void
     {
-        $this->post('/register', ['name' => 'New', 'email' => 'new@example.com', 'password' => 'secret123', 'password_confirmation' => 'secret123'])->assertRedirect('/profile');
+        $this->post('/register', ['name' => 'New', 'email' => 'new@example.com', 'password' => 'long-test-passphrase-1', 'password_confirmation' => 'long-test-passphrase-1'])->assertRedirect('/profile');
         $this->get('/profile')->assertOk();
         $this->post('/logout');
-        $this->post('/login', ['email' => 'new@example.com', 'password' => 'secret123'])->assertRedirect();
+        $this->post('/login', ['email' => 'new@example.com', 'password' => 'long-test-passphrase-1'])->assertRedirect();
         $this->assertAuthenticated();
     }
 
@@ -90,7 +90,7 @@ class StoreTest extends TestCase
         \Illuminate\Support\Facades\Mail::fake();
         $user = $this->user();
         $this->post('/forgot-password', ['email' => $user->email])->assertRedirect();
-        $this->post('/reset-password', ['email' => $user->email, 'code' => '000000', 'password' => 'newpass123', 'password_confirmation' => 'newpass123'])->assertSessionHasErrors('code');
+        $this->post('/reset-password', ['email' => $user->email, 'code' => '000000', 'password' => 'another-long-passphrase', 'password_confirmation' => 'another-long-passphrase'])->assertSessionHasErrors('code');
     }
 
     public function test_admin_pages_upload_and_staff_is_read_only(): void

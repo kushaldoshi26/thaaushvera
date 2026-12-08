@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Models\ActivityLog;
+use App\Services\SessionSecurity;
+use App\Support\Security;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -34,7 +36,7 @@ class AdminManagementController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8',
+            'password' => Security::passwordRules(true, false),
             'admin_role' => 'required|in:super_admin,manager,support'
         ]);
 
@@ -88,6 +90,9 @@ class AdminManagementController extends Controller
         }
 
         $admin->update($validated);
+        if (array_intersect(array_keys($changes), ['role', 'admin_level', 'is_active', 'email']) && $admin->id !== auth()->id()) {
+            app(SessionSecurity::class)->revokeAll($admin);
+        }
 
         ActivityLog::log('admin_updated', "Updated admin: {$admin->name}", 'User', $admin->id, $changes);
 
@@ -105,11 +110,12 @@ class AdminManagementController extends Controller
         }
 
         $validated = $request->validate([
-            'password' => 'required|string|min:8|confirmed'
+            'password' => Security::passwordRules(true)
         ]);
 
         $admin = User::findOrFail($id);
         $admin->update(['password' => Hash::make($validated['password'])]);
+        app(SessionSecurity::class)->revokeAll($admin);
 
         ActivityLog::log('password_reset', "Reset password for admin: {$admin->name}", 'User', $admin->id);
 
@@ -120,7 +126,7 @@ class AdminManagementController extends Controller
     {
         $validated = $request->validate([
             'current_password' => 'required|string',
-            'password' => 'required|string|min:8|confirmed'
+            'password' => Security::passwordRules(true)
         ]);
 
         $user = $request->user();
@@ -130,6 +136,8 @@ class AdminManagementController extends Controller
         }
 
         $user->update(['password' => Hash::make($validated['password'])]);
+        $sessions = app(SessionSecurity::class);
+        $sessions->revokeAll($user, $sessions->current($user)?->id);
 
         ActivityLog::log('password_changed', "Changed own password");
 

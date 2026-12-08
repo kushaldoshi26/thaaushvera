@@ -225,13 +225,6 @@ class AdminController extends Controller
         ]);
     }
 
-    public function updatePricing(Request $request, $id)
-    {
-        $product = \App\Models\Product::findOrFail($id);
-        $product->update($request->only(['price', 'original_price', 'discount']));
-        return response()->json(['message' => 'Pricing updated', 'product' => $product]);
-    }
-
     public function loginHistory()
     {
         $history = DB::table('login_history')
@@ -260,7 +253,9 @@ class AdminController extends Controller
         $status = $request->query('status');
         $search = $request->query('search');
         $sortBy = $request->query('sort_by', 'created_at');
-        $sortOrder = $request->query('sort_order', 'desc');
+        $sortOrder = $request->query('sort_order') === 'asc' ? 'asc' : 'desc';
+        $sortBy = in_array($sortBy, ['id', 'created_at', 'total_amount', 'status', 'payment_status'], true) ? $sortBy : 'created_at';
+        $perPage = max(1, min(100, $perPage));
 
         $query = \App\Models\Order::with('user', 'items.product');
 
@@ -327,39 +322,6 @@ class AdminController extends Controller
                 'updated_at' => $order->updated_at,
             ]
         ], 200);
-    }
-
-    /**
-     * Export orders as CSV
-     */
-    public function exportOrders(Request $request)
-    {
-        $fileName = 'orders_export_' . date('Ymd_His') . '.csv';
-        $orders = \App\Models\Order::with('user')->orderBy('created_at', 'desc')->get();
-
-        $headers = [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => "attachment; filename=\"{$fileName}\"",
-        ];
-
-        $callback = function () use ($orders) {
-            $out = fopen('php://output', 'w');
-            fputcsv($out, ['Order ID', 'User', 'Email', 'Total', 'Status', 'Payment Status', 'Created At']);
-            foreach ($orders as $order) {
-                fputcsv($out, [
-                    $order->id,
-                    $order->user->name ?? '',
-                    $order->user->email ?? '',
-                    $order->total_amount,
-                    $order->status,
-                    $order->payment_status ?? '',
-                    $order->created_at,
-                ]);
-            }
-            fclose($out);
-        };
-
-        return response()->stream($callback, 200, $headers);
     }
 
     public function getOrder($id)

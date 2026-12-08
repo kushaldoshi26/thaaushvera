@@ -20,5 +20,8 @@
 
         @yield('content')
     </main>
+    <script src="{{ asset('js/password-strength.js') }}"></script>
+    @stack('scripts')
+    @auth @include('partials.session-warning') @endauth
 </body>
 </html>
