@@ -89,7 +89,7 @@ class OrderService
             return [0.0, null, $error];
         }
 
-        $discount = $coupon->type === 'percentage' ? $subtotal * $coupon->value / 100 : (float) $coupon->value;
+        $discount = $coupon->type === 'percentage' ? $subtotal * min(100, max(0, (float) $coupon->value)) / 100 : (float) $coupon->value;
 
         return [round(min($discount, $subtotal), 2), $coupon, null];
     }

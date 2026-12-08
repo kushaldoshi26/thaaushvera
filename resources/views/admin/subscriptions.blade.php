@@ -200,17 +200,17 @@ async function loadPlans() {
         }
         tbody.innerHTML = plans.map(p => `
             <tr>
-                <td class="text-muted text-sm">${p.id}</td>
-                <td><strong>${p.name}</strong></td>
+                <td class="text-muted text-sm">${Number(p.id)}</td>
+                <td><strong>${esc(p.name)}</strong></td>
                 <td><strong>₹${parseFloat(p.price).toFixed(2)}</strong></td>
                 <td>${p.duration_months} month${p.duration_months > 1 ? 's' : ''}</td>
-                <td class="text-muted text-sm" style="max-width:200px;white-space:normal;">${p.description || '—'}</td>
+                <td class="text-muted text-sm" style="max-width:200px;white-space:normal;">${esc(p.description || '—')}</td>
                 <td><span class="badge badge-${p.active ? 'active' : 'cancelled'}">${p.active ? 'Active' : 'Inactive'}</span></td>
-                <td class="text-muted">${p.subscribers_count ?? '—'}</td>
+                <td class="text-muted">${esc(p.subscribers_count ?? '—')}</td>
                 <td>
                     <div class="flex gap-1">
-                        <button class="btn btn-outline btn-sm" onclick="editPlan(${p.id}, '${(p.name||'').replace(/'/g,"\\'")}', ${p.price}, ${p.duration_months}, '${(p.description||'').replace(/'/g,"\\'")}', ${p.active ? 1 : 0})">Edit</button>
-                        <button class="btn btn-danger btn-sm" onclick="deletePlan(${p.id})">Delete</button>
+                        <button class="btn btn-outline btn-sm" onclick="editPlan(${Number(p.id)}, ${esc(JSON.stringify(p.name||''))}, ${Number(p.price)||0}, ${Number(p.duration_months)||0}, ${esc(JSON.stringify(p.description||''))}, ${p.active ? 1 : 0})">Edit</button>
+                        <button class="btn btn-danger btn-sm" onclick="deletePlan(${Number(p.id)})">Delete</button>
                     </div>
                 </td>
             </tr>
@@ -249,21 +249,21 @@ async function loadUserSubs(statusFilter) {
 
         tbody.innerHTML = subs.map(s => `
             <tr>
-                <td class="text-muted text-sm">${s.id}</td>
+                <td class="text-muted text-sm">${Number(s.id)}</td>
                 <td>
-                    <div style="font-weight:600;">${s.user_name || '—'}</div>
-                    <div class="text-muted text-sm">${s.user_email || ''}</div>
+                    <div style="font-weight:600;">${esc(s.user_name || '—')}</div>
+                    <div class="text-muted text-sm">${esc(s.user_email || '')}</div>
                 </td>
-                <td><span class="badge badge-active" style="background:rgba(184,150,76,0.15);color:#B8964C;border:1px solid rgba(184,150,76,0.3);">${s.plan_name || '—'}</span></td>
-                <td class="text-muted text-sm">${s.starts_at || '—'}</td>
-                <td class="text-muted text-sm">${s.ends_at || 'Lifetime'}</td>
+                <td><span class="badge badge-active" style="background:rgba(184,150,76,0.15);color:#B8964C;border:1px solid rgba(184,150,76,0.3);">${esc(s.plan_name || '—')}</span></td>
+                <td class="text-muted text-sm">${esc(s.starts_at || '—')}</td>
+                <td class="text-muted text-sm">${esc(s.ends_at || 'Lifetime')}</td>
                 ${!isExpired ? `<td class="text-muted">₹${parseFloat(s.amount_paid || 0).toFixed(2)}</td>` : ''}
-                <td><span class="badge badge-${s.status === 'active' ? 'active' : 'cancelled'}">${s.status}</span></td>
+                <td><span class="badge badge-${s.status === 'active' ? 'active' : 'cancelled'}">${esc(s.status)}</span></td>
                 ${!isExpired ? `
                 <td>
                     <div class="flex gap-1">
-                        <button class="btn btn-outline btn-sm" onclick="extendSub(${s.id})">Extend</button>
-                        <button class="btn btn-danger btn-sm" onclick="cancelUserSub(${s.id})">Cancel</button>
+                        <button class="btn btn-outline btn-sm" onclick="extendSub(${Number(s.id)})">Extend</button>
+                        <button class="btn btn-danger btn-sm" onclick="cancelUserSub(${Number(s.id)})">Cancel</button>
                     </div>
                 </td>` : `<td class="text-muted text-sm">₹${parseFloat(s.amount_paid || 0).toFixed(2)}</td>`}
             </tr>

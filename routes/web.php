@@ -78,6 +78,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/reviews', [WebController::class, 'adminReviews'])->name('reviews');
         Route::get('/categories', [WebController::class, 'adminCategories'])->name('categories');
         Route::get('/coupons', [WebController::class, 'adminCoupons'])->name('coupons');
+        Route::get('/banners', [WebController::class, 'adminBanners'])->name('banners');
         Route::get('/subscriptions', [WebController::class, 'adminSubscriptions'])->name('subscriptions');
         Route::get('/emails', [WebController::class, 'adminEmails'])->name('emails');
         Route::get('/register', [WebController::class, 'adminRegister'])->name('register');

@@ -102,6 +102,14 @@
             </a>
             @endif
 
+            {{-- Banners — Manager & Super only --}}
+            @if($isManager)
+            <a href="{{ route('admin.banners') }}" class="sidebar-link {{ request()->routeIs('admin.banners') ? 'active' : '' }}">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="8" y1="20" x2="16" y2="20"/><line x1="12" y1="16" x2="12" y2="20"/></svg>
+                Banners
+            </a>
+            @endif
+
             {{-- Subscriptions — Manager & Super only --}}
             @if($isManager)
             <a href="{{ route('admin.subscriptions') }}" class="sidebar-link {{ request()->routeIs('admin.subscriptions') ? 'active' : '' }}">
@@ -259,6 +267,14 @@
     const closeBtn = document.getElementById('sidebarClose');
     if (toggle && sidebar) toggle.addEventListener('click', () => sidebar.classList.toggle('open'));
     if (closeBtn && sidebar) closeBtn.addEventListener('click', () => sidebar.classList.remove('open'));
+</script>
+<script>
+// HTML-escape any value before putting it in innerHTML / template strings.
+window.esc = function (v) {
+    return String(v ?? '').replace(/[&<>"']/g, function (c) {
+        return {'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c];
+    });
+};
 </script>
 <script src="{{ asset('assets/js/api-config.js') }}"></script>
 @stack('scripts')

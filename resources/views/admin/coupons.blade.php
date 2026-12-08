@@ -111,23 +111,23 @@ async function loadCoupons() {
         const tbody = document.getElementById('couponsTable');
 
         if (!res.ok) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#ef4444;">Error: ${json.message || 'Failed to load'}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:2rem;color:#ef4444;">Error: ${esc(json.message || 'Failed to load')}</td></tr>`;
             return;
         }
 
         if (coupons.length > 0) {
             tbody.innerHTML = coupons.map(c => `
-                <tr class="cpn-row" data-code="${(c.code||'').toLowerCase()}">
-                    <td><strong>${c.code}</strong></td>
-                    <td><strong>${c.value}${c.type === 'percentage' ? '%' : ' ₹'}</strong></td>
-                    <td class="text-muted" style="text-transform:capitalize;">${c.type}</td>
+                <tr class="cpn-row" data-code="${esc((c.code||'').toLowerCase())}">
+                    <td><strong>${esc(c.code)}</strong></td>
+                    <td><strong>${esc(c.value)}${c.type === 'percentage' ? '%' : ' ₹'}</strong></td>
+                    <td class="text-muted" style="text-transform:capitalize;">${esc(c.type)}</td>
                     <td class="text-muted text-sm">${c.valid_until ? new Date(c.valid_until).toLocaleDateString('en-IN') : '<em>No expiry</em>'}</td>
-                    <td class="text-muted text-sm">${c.used_count ?? 0}${c.usage_limit ? ' / ' + c.usage_limit : ''}</td>
+                    <td class="text-muted text-sm">${esc(c.used_count ?? 0)}${c.usage_limit ? ' / ' + esc(c.usage_limit) : ''}</td>
                     <td><span class="badge badge-${c.is_active ? 'active' : 'cancelled'}">${c.is_active ? 'Active' : 'Inactive'}</span></td>
                     <td>
                         <div class="flex gap-1">
-                            <button class="btn btn-outline btn-sm" onclick="toggleCoupon(${c.id}, ${c.is_active ? 'true' : 'false'})">${c.is_active ? 'Deactivate' : 'Activate'}</button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteCoupon(${c.id})">Delete</button>
+                            <button class="btn btn-outline btn-sm" onclick="toggleCoupon(${Number(c.id)}, ${c.is_active ? 'true' : 'false'})">${c.is_active ? 'Deactivate' : 'Activate'}</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteCoupon(${Number(c.id)})">Delete</button>
                         </div>
                     </td>
                 </tr>

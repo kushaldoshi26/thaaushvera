@@ -17,7 +17,7 @@ use App\Http\Controllers\AdminPasswordGeneratorController;
 
 
 // Public banner routes
-Route::get('/banners', [BannerController::class, 'index']);
+Route::get('/banners', [BannerController::class, 'publicIndex']);
 
 // Customer sign-in, cart and checkout use the session-based routes in web.php.
 Route::middleware(['web', 'auth:sanctum,web', 'admin'])->group(function () {
@@ -42,7 +42,8 @@ Route::middleware(['web', 'auth:sanctum,web', 'admin'])->prefix('admin')->group(
     Route::put('/users/{id}', [AdminController::class, 'updateUser']);
     Route::delete('/users/{id}', [AdminController::class, 'deleteUser']);
 
-    // Product management
+    // Product management (the admin read includes hidden products)
+    Route::get('/products/{id}', [ProductController::class, 'adminShow'])->whereNumber('id');
     Route::apiResource('products', ProductController::class)->except(['index', 'show']);
 
     // Order management

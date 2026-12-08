@@ -42,34 +42,28 @@ class AnalyticsController extends Controller
     public function salesReport(Request $request)
     {
         $period = $request->query('period', 'month'); // day, week, month, year
-        
+
+        // Date formatting differs per database (MySQL / Postgres / SQLite).
+        [$hour, $date, $month] = match (DB::connection()->getDriverName()) {
+            'sqlite' => ["strftime('%H', created_at)", "strftime('%Y-%m-%d', created_at)", "strftime('%Y-%m', created_at)"],
+            'pgsql' => ["to_char(created_at, 'HH24')", "to_char(created_at, 'YYYY-MM-DD')", "to_char(created_at, 'YYYY-MM')"],
+            default => ["DATE_FORMAT(created_at, '%H')", "DATE_FORMAT(created_at, '%Y-%m-%d')", "DATE_FORMAT(created_at, '%Y-%m')"],
+        };
+
         $query = Order::where('payment_status', 'paid');
-        
-        switch ($period) {
-            case 'day':
-                $data = $query->whereDate('created_at', today())
-                    ->selectRaw('HOUR(created_at) as period, COUNT(*) as orders, SUM(total_amount) as revenue')
-                    ->groupBy('period')
-                    ->get();
-                break;
-            case 'week':
-                $data = $query->where('created_at', '>=', now()->subDays(7))
-                    ->selectRaw('DATE(created_at) as period, COUNT(*) as orders, SUM(total_amount) as revenue')
-                    ->groupBy('period')
-                    ->get();
-                break;
-            case 'year':
-                $data = $query->where('created_at', '>=', now()->subYear())
-                    ->selectRaw('DATE_FORMAT(created_at, "%Y-%m") as period, COUNT(*) as orders, SUM(total_amount) as revenue')
-                    ->groupBy('period')
-                    ->get();
-                break;
-            default: // month
-                $data = $query->where('created_at', '>=', now()->subMonth())
-                    ->selectRaw('DATE(created_at) as period, COUNT(*) as orders, SUM(total_amount) as revenue')
-                    ->groupBy('period')
-                    ->get();
-        }
+
+        [$since, $bucket] = match ($period) {
+            'day' => [today(), $hour],
+            'week' => [now()->subDays(7), $date],
+            'year' => [now()->subYear(), $month],
+            default => [now()->subMonth(), $date], // month
+        };
+
+        $data = $query->where('created_at', '>=', $since)
+            ->selectRaw("$bucket as period, COUNT(*) as orders, SUM(total_amount) as revenue")
+            ->groupBy('period')
+            ->orderBy('period')
+            ->get();
 
         return response()->json(['sales_data' => $data, 'period' => $period]);
     }

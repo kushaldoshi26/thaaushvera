@@ -74,14 +74,14 @@ async function loadCategories() {
 
         if (categories.length > 0) {
             tbody.innerHTML = categories.map(c => `
-                <tr class="cat-row" data-name="${(c.name||'').toLowerCase()}">
-                    <td class="text-muted text-sm">${c.id}</td>
-                    <td><strong>${c.name}</strong></td>
-                    <td class="text-muted">${c.description || '—'}</td>
+                <tr class="cat-row" data-name="${esc((c.name||'').toLowerCase())}">
+                    <td class="text-muted text-sm">${Number(c.id)}</td>
+                    <td><strong>${esc(c.name)}</strong></td>
+                    <td class="text-muted">${esc(c.description || '—')}</td>
                     <td>
                         <div class="flex gap-1">
-                            <button class="btn btn-outline btn-sm" onclick="editCategory(${c.id}, '${(c.name||'').replace(/'/g,"\\'")}', '${(c.description||'').replace(/'/g,"\\'")}')">Edit</button>
-                            <button class="btn btn-danger btn-sm" onclick="deleteCategory(${c.id})">Delete</button>
+                            <button class="btn btn-outline btn-sm" onclick="editCategory(${Number(c.id)}, ${esc(JSON.stringify(c.name||''))}, ${esc(JSON.stringify(c.description||''))})">Edit</button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteCategory(${Number(c.id)})">Delete</button>
                         </div>
                     </td>
                 </tr>

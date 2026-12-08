@@ -57,8 +57,15 @@ class AdminController extends Controller
             $last7DaysOrders[] = $count;
         }
 
-        // Monthly users (simulated since user table lacks monthly history for now)
-        $monthlyUsers = [0, 0, 0, 0, 0, User::where('role', 'user')->count()];
+        // New customers per month for the last 6 months (oldest first).
+        $monthlyUsers = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $start = now()->startOfMonth()->subMonths($i);
+            $monthlyUsers[] = User::where('role', 'user')
+                ->where('created_at', '>=', $start)
+                ->where('created_at', '<', $start->copy()->addMonth())
+                ->count();
+        }
 
         // Recent Orders
         $recentOrders = \App\Models\Order::with('user')->latest()->take(5)->get();

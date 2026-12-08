@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreContactRequest;
+use App\Models\Banner;
 use App\Models\Product;
 use App\Models\Category;
 use App\Models\Order;
@@ -24,7 +25,15 @@ class WebController extends Controller
         } catch (\Exception $e) {
             $products = collect();
         }
-        return view('frontend.home', compact('products'));
+
+        // Live banners drive the home carousel; with none, the classic hero is shown.
+        try {
+            $banners = Banner::live()->get();
+        } catch (\Exception $e) {
+            $banners = collect();
+        }
+
+        return view('frontend.home', compact('products', 'banners'));
     }
 
     public function about()
@@ -159,6 +168,11 @@ class WebController extends Controller
     public function adminCoupons()
     {
         return view('admin.coupons');
+    }
+
+    public function adminBanners()
+    {
+        return view('admin.banners');
     }
 
     public function adminSubscriptions()

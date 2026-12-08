@@ -241,19 +241,24 @@ async function loadDashboard() {
     new Chart(document.getElementById('topProductChart'), {
       type:'bar',
       data:{
-        labels: topProds.length ? topProds.map(p=>p.name?.substring(0,14)+'…') : ['No data'],
+        labels: topProds.length ? topProds.map(p=>(p.name||'').substring(0,14)+'…') : ['No data'],
         datasets:[{label:'Units Sold', data: topProds.map(p=>p.sold||0), backgroundColor:PURPLE+'55', borderColor:PURPLE, borderWidth:2, borderRadius:6}]
       },
       options:{ indexAxis:'y', responsive:true, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true}} }
     });
 
-    // User Growth (simulated since we don't have monthly user data)
+    // New customers per month, last 6 months (real data from the API)
+    const monthLabels = [];
+    for (let i = 5; i >= 0; i--) {
+      const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i);
+      monthLabels.push(d.toLocaleDateString('en-IN', { month: 'short' }));
+    }
     new Chart(document.getElementById('userGrowthChart'), {
       type:'line',
       data:{
-        labels: ['Jan','Feb','Mar','Apr','May','Jun'],
+        labels: monthLabels,
         datasets:[{
-          label:'Users', data: stats.monthly_users || [0,0,0,0,0, stats.total_users||0],
+          label:'New users', data: stats.monthly_users || [0,0,0,0,0,0],
           borderColor: PURPLE, backgroundColor: PURPLE+'15',
           fill:true, tension:.4, pointRadius:4, pointBackgroundColor:PURPLE,
         }]
@@ -271,7 +276,7 @@ async function loadDashboard() {
     const lsBody   = document.getElementById('lowStockBody');
     lsBody.innerHTML = lowStock.length ? lowStock.slice(0,6).map(p=>`
       <tr>
-        <td>${p.name?.substring(0,20)}</td>
+        <td>${esc((p.name||'').substring(0,20))}</td>
         <td><strong style="color:${p.stock==0?'#ef4444':'#f59e0b'}">${p.stock}</strong></td>
         <td><span class="badge-sm ${p.stock==0?'badge-cancelled':'badge-pending'}">${p.stock==0?'Out of Stock':'Low Stock'}</span></td>
       </tr>`).join('') : '<tr><td colspan="3" style="text-align:center;color:#9ca3af;padding:16px">All products well-stocked ✓</td></tr>';
@@ -293,9 +298,9 @@ function buildOrdersTable(orders) {
   tbody.innerHTML = orders.length ? orders.slice(0,5).map(o=>`
     <tr>
       <td><strong>#${o.id}</strong></td>
-      <td>${o.user?.name||'—'}</td>
+      <td>${esc(o.user?.name||'—')}</td>
       <td>${fmt(o.total_amount)}</td>
-      <td><span class="badge-sm badge-${o.status}">${o.status}</span></td>
+      <td><span class="badge-sm badge-${esc(o.status)}">${esc(o.status)}</span></td>
     </tr>`).join('') : '<tr><td colspan="4" style="text-align:center;color:#9ca3af;padding:16px">No orders yet</td></tr>';
 }
 

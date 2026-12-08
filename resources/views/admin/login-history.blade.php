@@ -327,7 +327,7 @@ function renderTable() {
                     <span class="lh-time">${loginTime.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
                     <span class="lh-time-ago">${timeAgo}</span>
                 </td>
-                <td><span class="lh-ip">${log.ip_address || 'N/A'}</span></td>
+                <td><span class="lh-ip">${escapeHtml(log.ip_address || 'N/A')}</span></td>
             </tr>
         `;
     }).join('');

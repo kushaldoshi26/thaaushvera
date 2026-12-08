@@ -177,13 +177,13 @@ function previewEmail() {
 
     let html = `
         <div style="background:#0d1f35;border-radius:10px;padding:20px;color:#f7f4ee;">
-            <div style="color:#B8964C;font-size:10px;letter-spacing:3px;margin-bottom:8px;">SUBJECT: ${subject}</div>
-            <div style="font-size:18px;font-weight:700;margin-bottom:12px;">${headline}</div>
-            <div style="font-size:13px;color:rgba(247,244,238,0.7);line-height:1.7;white-space:pre-wrap;">${body}</div>
+            <div style="color:#B8964C;font-size:10px;letter-spacing:3px;margin-bottom:8px;">SUBJECT: ${esc(subject)}</div>
+            <div style="font-size:18px;font-weight:700;margin-bottom:12px;">${esc(headline)}</div>
+            <div style="font-size:13px;color:rgba(247,244,238,0.7);line-height:1.7;white-space:pre-wrap;">${esc(body)}</div>
             ${coupon ? `<div style="border:2px dashed #B8964C;border-radius:8px;padding:12px;text-align:center;margin-top:16px;">
                 <div style="font-size:10px;color:#9ca3af;margin-bottom:4px;">COUPON CODE</div>
-                <div style="font-size:22px;letter-spacing:6px;color:#B8964C;font-weight:bold;font-family:monospace;">${coupon}</div>
-                ${discount ? `<div style="font-size:11px;color:#10b981;margin-top:4px;">${discount}% OFF</div>` : ''}
+                <div style="font-size:22px;letter-spacing:6px;color:#B8964C;font-weight:bold;font-family:monospace;">${esc(coupon)}</div>
+                ${discount ? `<div style="font-size:11px;color:#10b981;margin-top:4px;">${esc(discount)}% OFF</div>` : ''}
             </div>` : ''}
         </div>`;
 
@@ -224,22 +224,22 @@ async function sendCampaign() {
         result.style.display = '';
         if (json.success) {
             result.innerHTML = `<div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.3);border-radius:8px;padding:16px;color:#10b981;">
-                ✅ <strong>Campaign Sent!</strong> ${json.message}</div>`;
+                ✅ <strong>Campaign Sent!</strong> ${esc(json.message)}</div>`;
             document.getElementById('statsCard').style.display = '';
             document.getElementById('statsContent').innerHTML = `
                 <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
                     <div style="background:rgba(16,185,129,0.1);border-radius:8px;padding:12px;text-align:center;">
-                        <div style="font-size:24px;font-weight:700;color:#10b981;">${json.sent || 0}</div>
+                        <div style="font-size:24px;font-weight:700;color:#10b981;">${Number(json.sent) || 0}</div>
                         <div style="font-size:11px;color:var(--admin-muted);">Delivered</div>
                     </div>
                     <div style="background:rgba(239,68,68,0.1);border-radius:8px;padding:12px;text-align:center;">
-                        <div style="font-size:24px;font-weight:700;color:#ef4444;">${json.failed || 0}</div>
+                        <div style="font-size:24px;font-weight:700;color:#ef4444;">${Number(json.failed) || 0}</div>
                         <div style="font-size:11px;color:var(--admin-muted);">Failed</div>
                     </div>
                 </div>`;
         } else {
             result.innerHTML = `<div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);border-radius:8px;padding:16px;color:#ef4444;">
-                ❌ ${json.message || 'Failed to send campaign.'}</div>`;
+                ❌ ${esc(json.message || 'Failed to send campaign.')}</div>`;
         }
     } catch(e) {
         document.getElementById('sendResult').style.display = '';

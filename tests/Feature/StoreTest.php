@@ -97,7 +97,7 @@ class StoreTest extends TestCase
     {
         $admin = $this->user(['role' => 'super_admin', 'admin_level' => 'super']);
         $p = $this->product();
-        foreach (['', '/products', '/orders', '/users', '/reviews', '/categories', '/coupons', '/subscriptions', '/emails', '/register', '/login-history'] as $path) {
+        foreach (['', '/products', '/orders', '/users', '/reviews', '/categories', '/coupons', '/subscriptions', '/emails', '/banners', '/register', '/login-history'] as $path) {
             $this->actingAs($admin)->get('/admin' . $path)->assertOk();
         }
         $this->actingAs($admin)->getJson('/api/admin/dashboard')->assertOk();

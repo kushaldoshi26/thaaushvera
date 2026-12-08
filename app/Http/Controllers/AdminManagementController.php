@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminManagementController extends Controller
 {
+    private const LEVELS = ['super_admin' => 'super', 'manager' => 'manager', 'support' => 'staff'];
+
     public function index()
     {
         $admins = User::where('role', 'admin')
@@ -36,12 +38,14 @@ class AdminManagementController extends Controller
             'admin_role' => 'required|in:super_admin,manager,support'
         ]);
 
+        // admin_role is a virtual attribute (not mass-assignable), so map it to the
+        // real columns the permission middleware reads: role + admin_level.
         $admin = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
-            'role' => 'admin',
-            'admin_role' => $validated['admin_role'],
+            'role' => $validated['admin_role'] === 'super_admin' ? 'super_admin' : 'admin',
+            'admin_level' => self::LEVELS[$validated['admin_role']],
             'is_active' => true
         ]);
 
@@ -68,6 +72,13 @@ class AdminManagementController extends Controller
             'admin_role' => 'sometimes|in:super_admin,manager,support',
             'is_active' => 'sometimes|boolean'
         ]);
+
+        // Translate the virtual admin_role into the real role/admin_level columns.
+        if (isset($validated['admin_role'])) {
+            $validated['admin_level'] = self::LEVELS[$validated['admin_role']];
+            $validated['role'] = $validated['admin_role'] === 'super_admin' ? 'super_admin' : 'admin';
+            unset($validated['admin_role']);
+        }
 
         $changes = [];
         foreach ($validated as $key => $value) {

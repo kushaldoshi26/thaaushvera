@@ -2,12 +2,12 @@
 @section('title', 'About — AUSHVERA')
 
 @section('content')
-<section class="section">
-    <div class="narrow center">
-        <p class="eyebrow">Rooted in wisdom. Refined for the modern world.</p>
+<section class="page-hero" style="--hero-img:url('{{ asset('img/box-botanicals.webp') }}')">
+    <div class="wrap">
         <h1>About AUSHVERA</h1>
-        <div class="rule"></div>
-        <p>Aushvera is a luxury botanical wellness house dedicated to creating plant-based formulations grounded in tradition and elevated by precision.</p>
+        <p class="tagline">Rooted in Wisdom. Refined for the Modern World.</p>
+        <div class="rule" style="margin-left:0"></div>
+        <p class="lead">Aushvera is a luxury botanical wellness house dedicated to creating plant-based formulations grounded in tradition and elevated by precision.</p>
     </div>
 </section>
 <section class="section sand">

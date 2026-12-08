@@ -20,7 +20,7 @@ class ProductController extends Controller
             $sortBy = $request->query('sort_by', 'created_at');
             $sortOrder = $request->query('sort_order', 'desc');
 
-            $query = Product::query();
+            $query = Product::active();
 
             // Search filter
             if (!empty($search)) {
@@ -75,7 +75,7 @@ class ProductController extends Controller
     public function show($id)
     {
         try {
-            $product = Product::findOrFail($id);
+            $product = Product::active()->findOrFail($id);
 
             return response()->json([
                 'success' => true,
@@ -96,6 +96,20 @@ class ProductController extends Controller
     }
 
     /**
+     * Get a single product including hidden ones (Admin only)
+     */
+    public function adminShow($id)
+    {
+        $product = Product::find($id);
+
+        if (!$product) {
+            return response()->json(['success' => false, 'message' => 'Product not found'], 404);
+        }
+
+        return response()->json(['success' => true, 'data' => $product]);
+    }
+
+    /**
      * Create new product (Admin only)
      */
     public function store(Request $request)
@@ -111,7 +125,8 @@ class ProductController extends Controller
                 'category_id' => 'nullable|integer',
                 'image' => 'nullable|string',
                 'image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5048',
-                'display_images' => 'nullable|string'
+                'display_images' => 'nullable|string',
+                'is_active' => 'sometimes|boolean'
             ]);
 
             if ($request->hasFile('image_file')) {
@@ -159,7 +174,8 @@ class ProductController extends Controller
                 'category_id' => 'nullable|integer',
                 'image' => 'nullable|string',
                 'image_file' => 'nullable|image|mimes:jpeg,png,jpg,gif,webp|max:5048',
-                'display_images' => 'nullable|string'
+                'display_images' => 'nullable|string',
+                'is_active' => 'sometimes|boolean'
             ]);
 
             if ($request->hasFile('image_file')) {

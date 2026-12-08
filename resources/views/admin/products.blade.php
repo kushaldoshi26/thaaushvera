@@ -25,6 +25,7 @@
                     <th>Category</th>
                     <th>Price</th>
                     <th>Stock</th>
+                    <th>Status</th>
                     <th>Actions</th>
                 </tr>
             </thead>
@@ -51,6 +52,13 @@
                         @endif
                     </td>
                     <td>
+                        @if($p->is_active)
+                            <span class="badge badge-active">Active</span>
+                        @else
+                            <span class="badge badge-cancelled">Hidden</span>
+                        @endif
+                    </td>
+                    <td>
                         <div class="flex gap-1">
                             <button class="btn btn-outline btn-sm" onclick="editProduct({{ $p->id }})">Edit</button>
                             <button class="btn btn-danger btn-sm" onclick="deleteProduct({{ $p->id }}, {{ \Illuminate\Support\Js::from($p->name) }})">Delete</button>
@@ -58,7 +66,7 @@
                     </td>
                 </tr>
                 @empty
-                <tr><td colspan="7" style="text-align:center; padding:2rem; color:var(--admin-muted);">No products yet. Add your first product!</td></tr>
+                <tr><td colspan="8" style="text-align:center; padding:2rem; color:var(--admin-muted);">No products yet. Add your first product!</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -107,6 +115,12 @@
                 <div class="admin-form-group">
                     <label>Stock Quantity</label>
                     <input type="number" id="pStock" class="admin-input" min="0" placeholder="Leave blank if not tracked">
+                </div>
+                <div class="admin-form-group">
+                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                        <input type="checkbox" id="pActive" checked> Active (visible in the store)
+                    </label>
+                    <div class="text-muted text-sm">Untick to hide this product from the store and the public API.</div>
                 </div>
                 <div class="admin-form-group">
                     <label>Product Image</label>
@@ -176,7 +190,7 @@ function closeModal() { document.getElementById('productModal').classList.remove
 
 async function editProduct(id) {
     try {
-        const res = await fetch(`/api/products/${id}`);
+        const res = await fetch(`/api/admin/products/${id}`, { headers: { 'Accept': 'application/json' } });
         const data = await res.json();
         const p = data.data || data;
         document.getElementById('modalTitle').textContent = 'Edit Product';
@@ -186,6 +200,7 @@ async function editProduct(id) {
         document.getElementById('pPrice').value = p.price || '';
         document.getElementById('pOriginalPrice').value = p.original_price || '';
         document.getElementById('pStock').value = p.stock ?? '';
+        document.getElementById('pActive').checked = p.is_active !== false;
         document.getElementById('pImage').value = p.image || '';
         document.getElementById('pImageFile').value = ''; // Reset file input
         const preview = document.getElementById('pImagePreview');
@@ -219,6 +234,8 @@ async function saveProduct(e) {
     if (document.getElementById('pStock').value) formData.append('stock', document.getElementById('pStock').value);
     if (document.getElementById('pCategory').value) formData.append('category_id', document.getElementById('pCategory').value);
     
+    formData.append('is_active', document.getElementById('pActive').checked ? 1 : 0);
+
     const fileInput = document.getElementById('pImageFile');
     if (fileInput && fileInput.files[0]) {
         formData.append('image_file', fileInput.files[0]);
