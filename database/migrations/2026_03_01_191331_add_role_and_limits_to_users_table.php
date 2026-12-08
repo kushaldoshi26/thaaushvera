@@ -28,7 +28,7 @@ return new class extends Migration
                 $table->decimal('monthly_cost', 10, 6)->default(0)->after('monthly_tokens');
             }
             if (!Schema::hasColumn('users', 'plan_id')) {
-                $table->foreignId('plan_id')->nullable()->constrained('ai_plans')->after('monthly_cost');
+                $table->foreignId('plan_id')->nullable()->after('monthly_cost'); // key added once ai_plans exists
             }
         });
     }

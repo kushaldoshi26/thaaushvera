@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('order_items', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('order_id')->constrained()->onDelete('cascade');
-            $table->foreignId('product_id')->constrained()->onDelete('cascade');
+            $table->foreignId('order_id'); // key added once orders exists
+            $table->foreignId('product_id'); // key added once products exists
             $table->integer('quantity');
             $table->decimal('price', 10, 2);
             $table->timestamps();

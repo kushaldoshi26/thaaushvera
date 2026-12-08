@@ -120,7 +120,8 @@ fi
 
 # ─── Run migrations ──────────────────────────────────────────────────────────
 echo "Running migrations..."
-php artisan migrate --force --no-interaction 2>&1 || echo "Migration note: may already be up to date"
+# A failed migration must stop the deploy (Render then keeps the previous version running).
+php artisan migrate --force --no-interaction 2>&1
 
 # ─── Seed super admin ─────────────────────────────────────────────────────────
 echo "Seeding super admin..."
