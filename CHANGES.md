@@ -23,3 +23,8 @@ Design
 Home + Ritual redesign
 - Home order: banner/hero > Honoring Heritage (with "How to use" card) > Philosophy (dark) > Purity & Sourcing > Our Wellness Collection > Ashvattha Classic > Your Daily Ritual > footer.
 - Ritual page: numbered sections (Why Ritual Matters, Steps 1-4), text left / image right, using the brand's own photos instead of stock images.
+
+## Design restoration and admin content (December 2026)
+- About, Philosophy, Ritual, Contact, Home typography/sections, Shop/Cart headings, Terms and the account sidebar follow the original site again. Navbar and home banner were not touched.
+- Banners: optional mobile image, subtitle, description and button text (shown on the banner only when filled in), preview, last 10 versions with restore, images cleaned up when nothing uses them.
+- Admin → Home sections: heading, text, button, image (showcase) and visibility for six home sections; empty fields fall back to the original text (config/home_sections.php).

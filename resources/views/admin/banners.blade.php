@@ -39,6 +39,18 @@
     </div>
 </div>
 
+<div class="modal-overlay" id="previewModal">
+    <div class="modal" style="max-width:980px;">
+        <div class="modal-header"><h3 class="modal-title">Preview</h3><button class="modal-close" onclick="document.getElementById('previewModal').classList.remove('open')">×</button></div>
+        <div class="modal-body">
+            <div class="text-muted text-sm">Desktop</div>
+            <div id="pvDesktop" style="position:relative;aspect-ratio:16/6;background:#0B1C2D;overflow:hidden;border-radius:6px;"></div>
+            <div class="text-muted text-sm" style="margin-top:12px;">Mobile</div>
+            <div id="pvMobile" style="position:relative;aspect-ratio:4/3;width:min(100%,360px);background:#0B1C2D;overflow:hidden;border-radius:6px;"></div>
+        </div>
+    </div>
+</div>
+
 <div class="modal-overlay" id="bannerModal">
     <div class="modal" style="max-width:560px;">
         <div class="modal-header">
@@ -57,6 +69,26 @@
                     <input type="file" id="bImage" class="admin-input" accept="image/jpeg,image/png,image/webp,image/gif">
                     <img id="bPreview" alt="" style="display:none;margin-top:8px;max-height:110px;border-radius:6px;border:1px solid var(--admin-border, #e5e7eb);">
                     <div class="text-muted text-sm" style="margin-top:4px;">Wide image, about 1920×720. Stored in the database.</div>
+                </div>
+                <div class="admin-form-group">
+                    <label>Mobile image (optional)</label>
+                    <input type="file" id="bMobile" class="admin-input" accept="image/jpeg,image/png,image/webp,image/gif">
+                    <img id="bMobilePreview" alt="" style="display:none;margin-top:8px;max-height:110px;border-radius:6px;border:1px solid var(--admin-border, #e5e7eb);">
+                    <label id="bMobileRemoveWrap" style="display:none;margin-top:6px;cursor:pointer;"><input type="checkbox" id="bMobileRemove"> Remove mobile image (use the main image on phones)</label>
+                    <div class="text-muted text-sm" style="margin-top:4px;">Shown on screens up to 600px wide. About 1200×900.</div>
+                </div>
+                <div class="admin-form-group">
+                    <label>Subtitle (optional)</label>
+                    <input type="text" id="bSubtitle" class="admin-input" maxlength="255">
+                </div>
+                <div class="admin-form-group">
+                    <label>Description (optional)</label>
+                    <textarea id="bDescription" class="admin-input" rows="2" maxlength="1000"></textarea>
+                </div>
+                <div class="admin-form-group">
+                    <label>Button text (optional, needs a link)</label>
+                    <input type="text" id="bButton" class="admin-input" maxlength="60" placeholder="Shop now">
+                    <div class="text-muted text-sm" style="margin-top:4px;">Subtitle, description and button appear on top of the image only when filled in. Leave all empty to show the image alone.</div>
                 </div>
                 <div class="admin-form-group">
                     <label>Link (optional)</label>
@@ -86,9 +118,14 @@
                 <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
                     <input type="checkbox" id="bActive" checked> Active
                 </label>
+                <div id="bVersions" style="display:none;margin-top:16px;">
+                    <label>Previous versions</label>
+                    <div id="bVersionList" class="text-sm"></div>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+                <button type="button" class="btn btn-outline" onclick="previewBanner()">Preview</button>
                 <button type="submit" class="btn btn-primary" id="bannerSaveBtn">Save Banner</button>
             </div>
         </form>
@@ -196,7 +233,52 @@ function openAddModal() {
     document.getElementById('bActive').checked = true;
     document.getElementById('imgRequired').style.display = '';
     setPreview('');
+    setMobilePreview('');
+    document.getElementById('bVersions').style.display = 'none';
     document.getElementById('bannerModal').classList.add('open');
+}
+
+function setMobilePreview(src) {
+    const img = document.getElementById('bMobilePreview');
+    if (src) { img.src = src; img.style.display = ''; } else { img.removeAttribute('src'); img.style.display = 'none'; }
+    document.getElementById('bMobileRemoveWrap').style.display = src && document.getElementById('editBannerId').value ? '' : 'none';
+}
+
+function previewBanner() {
+    const main = document.getElementById('bPreview').getAttribute('src') || '';
+    const mob = document.getElementById('bMobilePreview').getAttribute('src') || main;
+    const removed = document.getElementById('bMobileRemove').checked;
+    const text = () => {
+        const sub = document.getElementById('bSubtitle').value, desc = document.getElementById('bDescription').value;
+        const btn = document.getElementById('bButton').value, link = document.getElementById('bLink').value;
+        if (!sub && !desc && !(btn && link)) return '';
+        return `<div style="position:absolute;left:6%;bottom:14%;max-width:80%;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6);">${sub ? `<div style="font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;color:#D4AF6A">${esc(sub)}</div>` : ''}<div style="font-size:1.4rem;font-family:serif">${esc(document.getElementById('bTitle').value)}</div>${desc ? `<div style="font-size:.85rem">${esc(desc)}</div>` : ''}${btn && link ? `<span style="display:inline-block;margin-top:8px;background:#B8964C;padding:6px 14px;font-size:.75rem">${esc(btn)}</span>` : ''}</div>`;
+    };
+    const box = (src) => (src ? `<img src="${esc(src)}" style="width:100%;height:100%;object-fit:cover">` : '') + text();
+    document.getElementById('pvDesktop').innerHTML = box(main);
+    document.getElementById('pvMobile').innerHTML = box(removed ? main : mob);
+    document.getElementById('previewModal').classList.add('open');
+}
+
+async function loadVersions(id) {
+    const box = document.getElementById('bVersions'), list = document.getElementById('bVersionList');
+    box.style.display = 'none';
+    try {
+        const res = await fetch(`/api/admin/banners/${id}/versions`, { headers: adminHeaders() });
+        const json = await res.json();
+        if (!res.ok || !(json.data || []).length) return;
+        list.innerHTML = json.data.map(v => `<div style="display:flex;align-items:center;gap:10px;margin:6px 0;">
+            <img src="${esc(v.image_src)}" alt="" style="width:64px;height:24px;object-fit:cover;border-radius:3px;">
+            <span style="flex:1">${esc(v.title)} <span class="text-muted">· ${esc(fmtDate(v.saved_at.replace(' ', 'T') + 'Z'))}</span></span>
+            <button type="button" class="btn btn-outline btn-sm" onclick="restoreVersion(${Number(id)}, ${Number(v.id)})">Restore</button></div>`).join('');
+        box.style.display = '';
+    } catch {}
+}
+
+async function restoreVersion(id, version) {
+    if (!confirm('Restore this earlier version? The current one is kept in the list so you can undo.')) return;
+    const res = await fetch(`/api/admin/banners/${id}/versions/${version}/restore`, { method: 'POST', headers: adminHeaders() });
+    if (res.ok) { closeModal(); loadBanners(); } else { alert('Could not restore'); }
 }
 
 function editBanner(id) {
@@ -213,13 +295,23 @@ function editBanner(id) {
     document.getElementById('bEnd').value = toLocalInput(b.end_date);
     document.getElementById('bActive').checked = !!b.is_active;
     document.getElementById('imgRequired').style.display = 'none';
+    document.getElementById('bSubtitle').value = b.subtitle || '';
+    document.getElementById('bDescription').value = b.description || '';
+    document.getElementById('bButton').value = b.button_text || '';
     setPreview(b.image_src);
+    setMobilePreview(b.mobile_image_src || '');
+    loadVersions(b.id);
     document.getElementById('bannerModal').classList.add('open');
 }
 
 function closeModal() {
     document.getElementById('bannerModal').classList.remove('open');
 }
+
+document.getElementById('bMobile').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) { setMobilePreview(URL.createObjectURL(f)); document.getElementById('bMobileRemove').checked = false; }
+});
 
 document.getElementById('bImage').addEventListener('change', e => {
     const f = e.target.files[0];
@@ -247,6 +339,12 @@ document.getElementById('bannerForm').addEventListener('submit', async (e) => {
     fd.append('start_date', fromLocalInput(document.getElementById('bStart').value));
     fd.append('end_date', fromLocalInput(document.getElementById('bEnd').value));
     fd.append('is_active', document.getElementById('bActive').checked ? 1 : 0);
+    fd.append('subtitle', document.getElementById('bSubtitle').value);
+    fd.append('description', document.getElementById('bDescription').value);
+    fd.append('button_text', document.getElementById('bButton').value);
+    const mobile = document.getElementById('bMobile').files[0];
+    if (mobile) fd.append('mobile_image_file', mobile);
+    if (document.getElementById('bMobileRemove').checked) fd.append('remove_mobile_image', 1);
     if (file) fd.append('image_file', file);
     if (id) fd.append('_method', 'PUT'); // multipart bodies are only parsed on POST
 

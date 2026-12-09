@@ -25,6 +25,7 @@ class AdminMiddleware
         'admin/subscriptions',
         'admin/user-subscriptions',
         'admin/banners',
+        'admin/home-sections',
         'admin/pricing',
         'admin/inventory',
         'admin/activity-logs',

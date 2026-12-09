@@ -165,4 +165,62 @@ class BugFixTest extends TestCase
         $staff = $this->admin('staff', 'admin');
         $this->actingAs($staff)->postJson('/api/admin/banners', ['title' => 'x'])->assertForbidden();
     }
+
+    public function test_banner_mobile_image_text_and_versions(): void
+    {
+        $admin = $this->admin();
+        $image = fn () => UploadedFile::fake()->image('b.png', 2400, 900);
+        $json = ['Accept' => 'application/json'];
+
+        $id = $this->actingAs($admin)->post('/api/admin/banners', [
+            'title' => 'Winter', 'image_file' => $image(), 'mobile_image_file' => $image(),
+            'subtitle' => 'New season', 'description' => 'Warm rituals', 'button_text' => 'Shop now', 'link_url' => '/products',
+        ], $json)->assertCreated()->json('id');
+        $banner = Banner::findOrFail($id);
+        $this->assertMatchesRegularExpression('#^media/\d+$#', $banner->mobile_image_url);
+
+        $this->get('/')->assertOk()->assertSee('max-width:600px', false)->assertSee('New season')->assertSee('Shop now');
+
+        // Editing keeps the old values as a version; restoring brings them back.
+        $oldMain = $banner->image_url;
+        $this->actingAs($admin)->post("/api/admin/banners/{$id}", ['_method' => 'PUT', 'title' => 'Spring', 'image_file' => $image(), 'remove_mobile_image' => 1], $json)->assertOk();
+        $banner->refresh();
+        $this->assertSame('Spring', $banner->title);
+        $this->assertNull($banner->mobile_image_url);
+        $this->assertNotNull(DB::table('media')->find((int) substr($oldMain, 6)), 'old image is kept while a version uses it');
+
+        $versions = $this->actingAs($admin)->getJson("/api/admin/banners/{$id}/versions")->assertOk()->json('data');
+        $this->assertCount(1, $versions);
+        $this->actingAs($admin)->postJson("/api/admin/banners/{$id}/versions/{$versions[0]['id']}/restore")->assertOk();
+        $banner->refresh();
+        $this->assertSame('Winter', $banner->title);
+        $this->assertSame($oldMain, $banner->image_url);
+        $this->assertNotNull($banner->mobile_image_url);
+
+        // Deleting the banner removes its versions and every image.
+        $this->actingAs($admin)->deleteJson("/api/admin/banners/{$id}")->assertOk();
+        $this->assertSame(0, DB::table('banner_versions')->count());
+        $this->assertSame(0, DB::table('media')->count());
+
+        $this->actingAs($this->admin('staff', 'admin'))->getJson("/api/admin/banners/{$id}/versions")->assertForbidden();
+    }
+
+    public function test_admin_edits_home_sections(): void
+    {
+        $admin = $this->admin();
+        $this->get('/')->assertOk()->assertSee('Purity &amp; Sourcing', false)->assertSee('Your Daily Ritual');
+
+        $this->actingAs($admin)->get('/admin/home-sections')->assertOk()->assertSee('Heritage');
+        $this->actingAs($admin)->post('/admin/home-sections/purity', ['title' => 'Honest Sourcing', 'is_visible' => 1])->assertRedirect();
+        $this->actingAs($admin)->post('/admin/home-sections/ritual', ['title' => 'x'])->assertRedirect(); // unchecked box = hidden
+        $this->actingAs($admin)->post('/admin/home-sections/showcase', ['title' => 'Ashvattha', 'link_text' => 'Go', 'link_url' => 'javascript:alert(1)', 'is_visible' => 1])->assertSessionHasErrors('link_url');
+        $this->actingAs($admin)->post('/admin/home-sections/nope', ['title' => 'x'])->assertNotFound();
+
+        $this->get('/')->assertOk()->assertSee('Honest Sourcing')->assertDontSee('Your Daily Ritual')->assertSee('Our Wellness Collection');
+
+        $this->actingAs($admin)->delete('/admin/home-sections/ritual')->assertRedirect();
+        $this->get('/')->assertSee('Your Daily Ritual');
+        $this->actingAs($this->admin('staff', 'admin'))->post('/admin/home-sections/purity', ['title' => 'Hacked'])->assertRedirect();
+        $this->assertDatabaseMissing('site_sections', ['title' => 'Hacked']);
+    }
 }

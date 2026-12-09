@@ -108,6 +108,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/categories', [WebController::class, 'adminCategories'])->name('categories');
         Route::get('/coupons', [WebController::class, 'adminCoupons'])->name('coupons');
         Route::get('/banners', [WebController::class, 'adminBanners'])->name('banners');
+        Route::get('/home-sections', [\App\Http\Controllers\SectionController::class, 'index'])->name('sections');
+        Route::post('/home-sections/{key}', [\App\Http\Controllers\SectionController::class, 'update'])->name('sections.update');
+        Route::delete('/home-sections/{key}', [\App\Http\Controllers\SectionController::class, 'reset'])->name('sections.reset');
         Route::get('/subscriptions', [WebController::class, 'adminSubscriptions'])->name('subscriptions');
         Route::get('/emails', [WebController::class, 'adminEmails'])->name('emails');
         Route::get('/register', [WebController::class, 'adminRegister'])->name('register');

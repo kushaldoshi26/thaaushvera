@@ -118,6 +118,8 @@ Route::middleware(['web', 'auth:web', 'admin'])->prefix('admin')->group(function
     Route::put('/banners/{id}', [BannerController::class, 'update']);
     Route::put('/banners/{id}/toggle', [BannerController::class, 'toggle']);
     Route::delete('/banners/{id}', [BannerController::class, 'destroy']);
+    Route::get('/banners/{id}/versions', [BannerController::class, 'versions']);
+    Route::post('/banners/{id}/versions/{version}/restore', [BannerController::class, 'restore']);
     Route::post('/banners/upload', [BannerController::class, 'upload']);
     Route::post('/banners/delete', [BannerController::class, 'delete']);
 });

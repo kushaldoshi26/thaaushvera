@@ -27,10 +27,19 @@
         @foreach($banners as $i => $banner)
             <div class="bc-slide {{ $i === 0 ? 'is-active' : '' }}" data-seconds="{{ $banner->rotation_time ?: 5 }}"
                  role="group" aria-roledescription="slide" aria-label="{{ $i + 1 }} of {{ $banners->count() }}" @if($i !== 0) aria-hidden="true" @endif>
-                @if($banner->safe_link)
-                    <a href="{{ $banner->safe_link }}" @if($i !== 0) tabindex="-1" @endif><img src="{{ $banner->image_src }}" alt="{{ $banner->title }}" @if($i !== 0) loading="lazy" @endif></a>
+                @php($pic = '<picture>'.($banner->mobile_image_src ? '<source media="(max-width:600px)" srcset="'.e($banner->mobile_image_src).'">' : '').'<img src="'.e($banner->image_src).'" alt="'.e($banner->title).'"'.($i !== 0 ? ' loading="lazy"' : '').'></picture>')
+                @if($banner->safe_link && !$banner->hasText())
+                    <a href="{{ $banner->safe_link }}" @if($i !== 0) tabindex="-1" @endif>{!! $pic !!}</a>
                 @else
-                    <img src="{{ $banner->image_src }}" alt="{{ $banner->title }}" @if($i !== 0) loading="lazy" @endif>
+                    {!! $pic !!}
+                @endif
+                @if($banner->hasText())
+                    <div class="bc-text">
+                        @if($banner->subtitle)<p class="bc-sub">{{ $banner->subtitle }}</p>@endif
+                        <h2>{{ $banner->title }}</h2>
+                        @if($banner->description)<p>{{ $banner->description }}</p>@endif
+                        @if($banner->button_text && $banner->safe_link)<a class="btn btn-gold" href="{{ $banner->safe_link }}" @if($i !== 0) tabindex="-1" @endif>{{ $banner->button_text }}</a>@endif
+                    </div>
                 @endif
             </div>
         @endforeach
@@ -57,14 +66,14 @@
 <div class="perks"><ul class="wrap"><li>Free shipping across India</li><li>Cash on delivery</li><li>Plant-first formulation</li></ul></div>
 
 <div class="pg-home">
+@php($sec = \App\Models\SiteSection::content('heritage'))
+@if($sec->visible)
 <section class="section">
     <div class="wrap split">
         <div>
-            <h2 class="caps">Honoring Heritage, Refining Wellness.</h2>
-            <p style="margin-top:28px">For centuries, botanical rituals have sustained vitality across cultures. AUSHVERA honors this wisdom—not by replicating the past, but by refining it for the present.</p>
-            <p>Each formulation is a study in restraint: only what serves, nothing more. Clean ingredients. Timeless presentation. Quiet confidence.</p>
-            <p>Improve respiratory health and digestion.</p>
-            <p style="margin-top:36px"><a class="btn btn-line" href="{{ route('about') }}">Our story</a></p>
+            <h2 class="caps">{{ $sec->title }}</h2>
+            @foreach($sec->paragraphs as $para)<p @if($loop->first) style="margin-top:28px" @endif>{{ $para }}</p>@endforeach
+            @if($sec->link_url && $sec->link_text)<p style="margin-top:36px"><a class="btn btn-line" href="{{ $sec->link_url }}">{{ $sec->link_text }}</a></p>@endif
         </div>
         <figure class="howto">
             <figcaption class="howto-title">How to use Ashvattha Classic</figcaption>
@@ -77,10 +86,13 @@
         </figure>
     </div>
 </section>
+@endif
 
+@php($sec = \App\Models\SiteSection::content('philosophy'))
+@if($sec->visible)
 <section class="section dark">
     <div class="wrap center">
-        <h2 class="caps">The Aushvera Philosophy</h2>
+        <h2 class="caps">{{ $sec->title }}</h2>
         <div class="three" style="margin-top:56px">
             @foreach([['purity', 'Plant-First Formulation', 'Botanicals chosen for their time-tested efficacy, not trends.'], ['legacy', 'Clean-Label Integrity', 'Every ingredient listed. No proprietary blends. Total transparency.'], ['precision', 'Timeless Presentation', 'Designed to endure beyond seasons, campaigns, and hype.']] as [$icon, $title, $text])
                 <div class="pillar"><img src="{{ asset("img/$icon.webp") }}" alt="" loading="lazy"><h3>{{ $title }}</h3><p>{{ $text }}</p></div>
@@ -88,12 +100,15 @@
         </div>
     </div>
 </section>
+@endif
 
+@php($sec = \App\Models\SiteSection::content('purity'))
+@if($sec->visible)
 <section class="section">
     <div class="wrap center">
-        <h2 class="caps">Purity &amp; Sourcing</h2>
+        <h2 class="caps">{{ $sec->title }}</h2>
         <div class="rule"></div>
-        <p class="muted" style="max-width:62ch;margin-inline:auto">Every ingredient is traced, tested, and transparently sourced from ethical partners who share our commitment to botanical integrity.</p>
+        @if($sec->description)<p class="muted" style="max-width:62ch;margin-inline:auto">{{ $sec->description }}</p>@endif
         <div class="purity">
             @foreach([['Water-Based Extraction', 'No harsh chemicals. Only pure water extraction to preserve the natural essence of each botanical.'], ['Third-Party Tested', 'Every batch undergoes rigorous testing for purity, potency, and safety by independent laboratories.'], ['Sustainable Sourcing', 'We partner with regenerative farms that honor the earth and support local communities.'], ['No Artificial Additives', 'Zero preservatives, fillers, or synthetic ingredients. Only what nature intended.']] as [$title, $text])
                 <div><h3>{{ $title }}</h3><p class="muted">{{ $text }}</p></div>
@@ -102,45 +117,56 @@
     </div>
 </section>
 
+@endif
+
+@php($sec = \App\Models\SiteSection::content('collection'))
+@if($sec->visible)
 <section class="section collection-band">
     <div class="wrap">
         <div class="center">
-            <h2 class="caps">Our Wellness Collection</h2>
+            <h2 class="caps">{{ $sec->title }}</h2>
             <div class="rule"></div>
         </div>
         @if($products->isEmpty())
             <p class="center muted">New products are coming soon.</p>
         @else
             <div class="grid collection">@foreach($products as $product) @include('partials.card') @endforeach</div>
-            <p class="center" style="margin-top:40px"><a class="btn btn-line" href="{{ route('products') }}">View all products</a></p>
+            <p class="center" style="margin-top:40px">@if($sec->link_url && $sec->link_text)<a class="btn btn-line" href="{{ $sec->link_url }}">{{ $sec->link_text }}</a>@endif</p>
         @endif
     </div>
 </section>
+@endif
 
+@php($sec = \App\Models\SiteSection::content('showcase'))
+@if($sec->visible)
 <section class="section showcase">
     <div class="wrap split">
         <div>
-            <h2 class="caps">Ashvattha Classic</h2>
-            <p class="subline">A Sacred Leaf. A Modern Ritual.</p>
+            <h2 class="caps">{{ $sec->title }}</h2>
+            @if($sec->description)<p class="subline">{{ $sec->description }}</p>@endif
             <ul class="ticks"><li>Naturally calming</li><li>Traditionally respected</li><li>Designed for daily rituals</li></ul>
-            <a class="btn btn-gold" href="{{ route('products') }}">Discover more</a>
+            @if($sec->link_url && $sec->link_text)<a class="btn btn-gold" href="{{ $sec->link_url }}">{{ $sec->link_text }}</a>@endif
         </div>
-        <img src="{{ asset('img/gift-set.webp') }}" alt="Ashvattha Classic box, bottle and cup" loading="lazy">
+        <img src="{{ $sec->image ?: asset('img/gift-set.webp') }}" alt="Ashvattha Classic box, bottle and cup" loading="lazy">
     </div>
 </section>
+@endif
 
+@php($sec = \App\Models\SiteSection::content('ritual'))
+@if($sec->visible)
 <section class="section sand">
     <div class="wrap center">
-        <h2 class="caps">Your Daily Ritual</h2>
+        <h2 class="caps">{{ $sec->title }}</h2>
         <div class="rule"></div>
         <div class="three" style="margin-top:44px">
             @foreach([['Morning Intention', 'Begin each day with a moment of stillness and a cup of Ashvattha™.'], ['Mindful Preparation', 'Steep with care. Let the ritual slow you down, even for a moment.'], ['Consistent Practice', 'Wellness unfolds over time. Commit to the practice, not the pressure.']] as [$title, $text])
                 <div class="ritual-step"><span class="num">{{ $loop->iteration }}</span><h3>{{ $title }}</h3><p class="muted">{{ $text }}</p></div>
             @endforeach
         </div>
-        <p style="margin-top:44px"><a class="btn btn-line" href="{{ route('ritual') }}">Discover Ashvattha™</a></p>
+        @if($sec->link_url && $sec->link_text)<p style="margin-top:44px"><a class="btn btn-line" href="{{ $sec->link_url }}">{{ $sec->link_text }}</a></p>@endif
     </div>
 </section>
+@endif
 </div>
 @endsection
 

@@ -10,6 +10,7 @@ class Banner extends Model
     protected $fillable = [
         'title', 'image_url', 'link_url', 'display_order', 'rotation_time',
         'start_date', 'end_date', 'is_active',
+        'mobile_image_url', 'subtitle', 'description', 'button_text',
     ];
 
     protected $casts = [
@@ -20,7 +21,7 @@ class Banner extends Model
         'end_date' => 'datetime',
     ];
 
-    protected $appends = ['image_src'];
+    protected $appends = ['image_src', 'mobile_image_src'];
 
     /** Banners that are switched on and inside their start/end window, in display order. */
     public function scopeLive(Builder $query): Builder
@@ -44,6 +45,21 @@ class Banner extends Model
         }
 
         return asset(ltrim($image, '/'));
+    }
+
+    public function getMobileImageSrcAttribute(): ?string
+    {
+        $image = trim((string) $this->mobile_image_url);
+        if ($image === '') {
+            return null;
+        }
+
+        return preg_match('#^https?://#i', $image) ? $image : asset(ltrim($image, '/'));
+    }
+
+    public function hasText(): bool
+    {
+        return filled($this->subtitle) || filled($this->description) || (filled($this->button_text) && $this->safe_link);
     }
 
     /** Only same-site paths and http(s) links are allowed, so a banner can never carry a javascript: URL. */

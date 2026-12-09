@@ -234,7 +234,7 @@ body.auth-page{background:#233041;align-items:center;justify-content:center;padd
 .bc-viewport{position:relative;aspect-ratio:16/6;max-height:640px;width:100%}
 .bc-slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s}
 .bc-slide.is-active{opacity:1;visibility:visible}
-.bc-slide a,.bc-slide img{display:block;width:100%;height:100%}
+.bc-slide a,.bc-slide img,.bc-slide picture{display:block;width:100%;height:100%}
 .bc-slide img{object-fit:cover}
 .bc-dots{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:10px;z-index:2}
 .bc-dot{width:11px;height:11px;border-radius:50%;border:1.5px solid #fff;background:rgba(255,255,255,.35);padding:0;cursor:pointer;box-shadow:0 0 0 1px rgba(0,0,0,.25);transition:background .2s,transform .2s}
@@ -338,3 +338,10 @@ body.auth-page{background:#233041;align-items:center;justify-content:center;padd
   .account{grid-template-columns:minmax(0,1fr)}
   .account-side{position:static;padding:18px 10px}
 }
+
+/* optional text on a banner; only shown when the admin fills it in */
+.bc-text{position:absolute;left:max(16px,6vw);bottom:18%;max-width:min(560px,86%);color:#fff;z-index:1;text-shadow:0 2px 14px rgba(0,0,0,.45)}
+.bc-text::before{content:"";position:absolute;inset:-40px -60px -40px -60px;background:radial-gradient(closest-side,rgba(11,28,45,.55),transparent);z-index:-1}
+.bc-text h2{font-size:clamp(1.5rem,3.6vw,2.8rem);color:#fff;margin:.2rem 0 .6rem}
+.bc-text p{margin:0 0 1rem;font-size:clamp(.9rem,1.5vw,1.1rem)}
+.bc-text .bc-sub{font-size:.75rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-light)}
