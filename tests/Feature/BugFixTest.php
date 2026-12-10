@@ -245,4 +245,25 @@ class BugFixTest extends TestCase
         \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->data()['system'], 'Never give medical advice') && $r->hasHeader('x-api-key', 'test-key'));
         $this->assertSame(0, Banner::count());
     }
+
+    public function test_social_posts_need_approval_and_are_never_sent(): void
+    {
+        \Illuminate\Support\Facades\Http::fake();
+        $admin = $this->admin();
+        $this->actingAs($admin)->post('/admin/social-posts', ['platform' => 'instagram', 'title' => 'Winter', 'content' => 'Slow mornings.'])->assertRedirect();
+        $post = \App\Models\AiCampaign::firstOrFail();
+        $this->assertSame('draft', $post->status);
+
+        // A draft cannot jump straight to posted.
+        $this->actingAs($admin)->patch("/admin/social-posts/{$post->id}", ['status' => 'posted'])->assertSessionHasErrors('status');
+        $this->actingAs($admin)->patch("/admin/social-posts/{$post->id}", ['status' => 'approved'])->assertSessionHasNoErrors();
+        $this->actingAs($admin)->patch("/admin/social-posts/{$post->id}", ['status' => 'posted']);
+        $this->assertSame('posted', $post->fresh()->status);
+        $this->actingAs($admin)->delete("/admin/social-posts/{$post->id}")->assertNotFound();
+
+        $this->actingAs($admin)->get('/admin/social-posts')->assertOk()->assertSee('Slow mornings.');
+        \Illuminate\Support\Facades\Http::assertNothingSent();
+        $this->actingAs($this->admin('staff', 'admin'))->post('/admin/social-posts', ['platform' => 'facebook', 'title' => 'x', 'content' => 'y'])->assertRedirect();
+        $this->assertSame(1, \App\Models\AiCampaign::count());
+    }
 }

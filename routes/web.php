@@ -111,6 +111,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/home-sections', [\App\Http\Controllers\SectionController::class, 'index'])->name('sections');
         Route::post('/home-sections/{key}', [\App\Http\Controllers\SectionController::class, 'update'])->name('sections.update');
         Route::delete('/home-sections/{key}', [\App\Http\Controllers\SectionController::class, 'reset'])->name('sections.reset');
+        Route::get('/social-posts', [\App\Http\Controllers\SocialPostController::class, 'index'])->name('social');
+        Route::post('/social-posts', [\App\Http\Controllers\SocialPostController::class, 'store'])->name('social.store');
+        Route::patch('/social-posts/{post}', [\App\Http\Controllers\SocialPostController::class, 'update'])->name('social.update');
+        Route::delete('/social-posts/{post}', [\App\Http\Controllers\SocialPostController::class, 'destroy'])->name('social.destroy');
         Route::get('/subscriptions', [WebController::class, 'adminSubscriptions'])->name('subscriptions');
         Route::get('/emails', [WebController::class, 'adminEmails'])->name('emails');
         Route::get('/register', [WebController::class, 'adminRegister'])->name('register');

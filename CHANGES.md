@@ -34,3 +34,6 @@ Home + Ritual redesign
 - Admin → Home sections → "AI draft helper": returns banner/product/email drafts to copy. Nothing is saved, published or sent.
 - Enable with AI_ENABLED=true and ANTHROPIC_API_KEY (AI_MODEL optional).
 - `app:run-campaigns` no longer marks anything "sent"; it only lists approved, due campaigns.
+
+## Social posts (draft and approve only)
+- Admin → Social posts: write Facebook/Instagram captions, approve them, then post by hand and mark as posted. No Meta token is stored and nothing is sent automatically (a test asserts no outgoing HTTP). Managers and super admins only.
