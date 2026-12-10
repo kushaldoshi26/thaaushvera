@@ -28,3 +28,9 @@ Home + Ritual redesign
 - About, Philosophy, Ritual, Contact, Home typography/sections, Shop/Cart headings, Terms and the account sidebar follow the original site again. Navbar and home banner were not touched.
 - Banners: optional mobile image, subtitle, description and button text (shown on the banner only when filled in), preview, last 10 versions with restore, images cleaned up when nothing uses them.
 - Admin → Home sections: heading, text, button, image (showcase) and visibility for six home sections; empty fields fall back to the original text (config/home_sections.php).
+
+## Assistants (off by default)
+- Shop chat widget (POST /api/assistant, 12 requests/min): answers from the public catalogue and store rules only; no access to orders or accounts; no medical advice. Without a key it falls back to a plain catalogue lookup.
+- Admin → Home sections → "AI draft helper": returns banner/product/email drafts to copy. Nothing is saved, published or sent.
+- Enable with AI_ENABLED=true and ANTHROPIC_API_KEY (AI_MODEL optional).
+- `app:run-campaigns` no longer marks anything "sent"; it only lists approved, due campaigns.

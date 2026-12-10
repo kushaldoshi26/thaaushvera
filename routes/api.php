@@ -15,6 +15,12 @@ use App\Http\Controllers\InventoryController;
 
 
 
+// Shop assistant (public, rate limited) and admin drafting helper
+Route::post('/assistant', [\App\Http\Controllers\AssistantController::class, 'ask'])->middleware(['web', 'throttle:12,1']);
+Route::middleware(['web', 'auth:web', 'admin', 'throttle:20,1'])->group(function () {
+    Route::post('/admin/assistant/draft', [\App\Http\Controllers\AssistantController::class, 'draft']);
+});
+
 // Public banner routes
 Route::get('/banners', [BannerController::class, 'publicIndex']);
 

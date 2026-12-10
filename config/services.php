@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    'assistant' => [
+        // Off until a key is added on purpose. Drafts are never published or sent automatically.
+        'enabled' => (bool) env('AI_ENABLED', false),
+        'key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('AI_MODEL', 'claude-haiku-5-5'),
+    ],
+
     'razorpay' => [
         // Online payment stays off until it is switched on deliberately.
         'enabled' => (bool) env('RAZORPAY_ENABLED', false),

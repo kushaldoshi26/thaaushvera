@@ -6,6 +6,25 @@
 <p class="text-muted text-sm" style="margin-bottom:12px;">Change the heading, text, button and image of each section, or hide it. The banner at the top is managed under Banners. Empty fields show the original text.</p>
 @if($errors->any())<div class="alert alert-error">{{ $errors->first() }}</div>@endif
 
+<div class="card" style="margin-bottom:16px;padding:20px;">
+    <strong>AI draft helper</strong>
+    <p class="text-muted text-sm" style="margin:4px 0 10px;">Describe what you need; you get a draft to copy and edit. Nothing is saved, published or sent.</p>
+    <div class="grid-2">
+        <div class="admin-form-group"><label>Draft type</label><select id="aiTask" class="admin-input"><option value="banner">Banner text</option><option value="product">Product description</option><option value="email">Customer email</option></select></div>
+        <div class="admin-form-group"><label>What is it about?</label><input id="aiInput" class="admin-input" maxlength="1500" placeholder="e.g. winter ritual offer for Ashvattha Classic"></div>
+    </div>
+    <button type="button" class="btn btn-outline" id="aiGo">Write draft</button>
+    <pre id="aiOut" style="white-space:pre-wrap;margin-top:10px;display:none;background:#f8f6f1;padding:12px;border-radius:6px"></pre>
+</div>
+<script>
+document.getElementById('aiGo').addEventListener('click', async () => {
+    const out = document.getElementById('aiOut'); out.style.display = ''; out.textContent = 'Writing…';
+    const res = await fetch('/api/admin/assistant/draft', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content }, body: JSON.stringify({ task: aiTask.value, input: aiInput.value }) });
+    const json = await res.json().catch(() => ({}));
+    out.textContent = res.ok ? json.draft : (json.message || 'Could not write a draft.');
+});
+</script>
+
 @foreach($sections as $s)
     @php($row = $s['row'])
     <div class="card" style="margin-bottom:16px;padding:20px;">

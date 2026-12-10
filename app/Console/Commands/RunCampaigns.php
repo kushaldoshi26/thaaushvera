@@ -25,17 +25,14 @@ class RunCampaigns extends Command
      */
     public function handle()
     {
-        // simple scheduler: mark due campaigns as sent (placeholder)
-        $campaigns = \App\Models\AiCampaign::where('status', 'draft')
+        // Nothing is ever sent from here. Only campaigns an admin has approved are listed as due.
+        $campaigns = \App\Models\AiCampaign::where('status', 'approved')
             ->whereNotNull('scheduled_at')
             ->where('scheduled_at', '<=', now())
             ->get();
 
         foreach ($campaigns as $campaign) {
-            // in a real system we would dispatch API calls or emails
-            $campaign->status = 'sent';
-            $campaign->save();
-            $this->info("Campaign {$campaign->id} sent (simulated).");
+            $this->info("Campaign {$campaign->id} is approved and due; send it manually.");
         }
     }
 }

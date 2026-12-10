@@ -21,6 +21,7 @@
     @include('partials.footer')
     <div class="toast" id="toast" role="status">Added to cart <a href="{{ route('cart') }}">View cart</a></div>
     <script src="{{ asset('js/store.js') }}?v={{ filemtime(public_path('js/store.js')) }}"></script>
+    @unless(request()->routeIs('checkout*', 'login', 'register')) @include('partials.assistant') @endunless
     @stack('scripts')
     @auth @include('partials.session-warning') @endauth
 </body>
